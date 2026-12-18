@@ -2,15 +2,24 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { GTM_ID, trackPageView } from "@/lib/analytics";
 
-/** Google Ads (gtag.js) conversion tag. */
-export const GOOGLE_ADS_ID = "AW-18245500144";
+/** Google Ads conversion ID (e.g. "AW-123…"). Empty = no Google Ads tag. */
+export const GOOGLE_ADS_ID: string = import.meta.env.VITE_GOOGLE_ADS_ID ?? "";
 
-/** Google Analytics 4 measurement ID. */
-export const GA4_ID = "G-E710D91QL7";
+/** Google Analytics 4 measurement ID (e.g. "G-ABC…"). Empty = no analytics tag. */
+export const GA4_ID: string = import.meta.env.VITE_GA4_ID ?? "";
 
-export const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`;
+const gtagFirstId = GA4_ID || GOOGLE_ADS_ID;
 
-export const gtagInitScript = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');gtag('config','${GOOGLE_ADS_ID}');`;
+export const gtagSrc = gtagFirstId
+  ? `https://www.googletagmanager.com/gtag/js?id=${gtagFirstId}`
+  : "";
+
+export const gtagInitScript = gtagFirstId
+  ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());${[GA4_ID, GOOGLE_ADS_ID]
+      .filter(Boolean)
+      .map((id) => `gtag('config','${id}');`)
+      .join("")}`
+  : "";
 
 /** Inline GTM loader snippet (only rendered when VITE_GTM_ID is configured). */
 export const gtmHeadScript = GTM_ID

@@ -125,8 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/app-icon-512.png" },
     ],
     scripts: [
-      { src: gtagSrc, async: true },
-      { children: gtagInitScript },
+      ...(gtagSrc ? [{ src: gtagSrc, async: true }, { children: gtagInitScript }] : []),
       ...(gtmHeadScript ? [{ children: gtmHeadScript }] : []),
 
       {
