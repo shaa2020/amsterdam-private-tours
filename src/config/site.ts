@@ -11,7 +11,7 @@
  */
 
 /** Your domain, e.g. "amsterdamprivatetours.com". */
-export const SITE_DOMAIN = "your-domain.com"; // TODO: your domain
+export const SITE_DOMAIN = "amsterdam-tours.iamshanto7860.workers.dev"; // TODO: change to your own domain when you buy one
 export const SITE_URL = `https://${SITE_DOMAIN}`;
 /** Sub-domain used for outgoing e-mail (set up under Cloud → Emails). */
 export const EMAIL_SENDER_DOMAIN = `notify.${SITE_DOMAIN}`;
