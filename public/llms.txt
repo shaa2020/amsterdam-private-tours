@@ -1,0 +1,16 @@
+# Amsterdam Private Tours
+
+> Private day tours from Amsterdam by car, for groups of 1 to 6 guests at one price per group. Zaanse Schans windmills, Volendam and Marken, Keukenhof and the tulip fields, Giethoorn, The Hague and Delft, Kinderdijk and Rotterdam, and Amsterdam city tours. Local driver-guides, hotel and cruise-terminal pick-up.
+
+## Pages
+
+- [Home](/): Overview of our private day tours and booking.
+- [Tours](/tours): All private day tours with group prices.
+- [Private tours from Amsterdam](/amsterdam-private-tours): How our private car tours work.
+- [Zaanse Schans](/zaanse-schans-private-tours): Private trips to the windmills.
+- [Volendam and Marken](/volendam-marken-private-tours): Private day trips to the fishing villages.
+- [Keukenhof](/keukenhof-tulip-tours): Private trips to the tulip gardens (spring only).
+- [Cruise port tours](/amsterdam-cruise-port-tours): Shore excursions from Passenger Terminal Amsterdam.
+- [Amsterdam travel guide](/amsterdam-guide): Practical tips written by local drivers.
+- [About](/about): The team behind the tours.
+- [Contact](/contact): Booking and contact details.
