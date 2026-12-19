@@ -107,7 +107,8 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns the page into a scroll box and breaks position: sticky */
+    overflow-x: clip;
   }
   body {
     background-color: var(--color-paper);
@@ -115,7 +116,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Reserve room for the fixed bottom strips + mobile sticky book bar */
     padding-bottom: calc(var(--tt24-bottom-stack, 0px) + var(--tt24-sticky-bar, 0px));
   }

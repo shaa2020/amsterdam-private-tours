@@ -23,7 +23,7 @@ function useCount(
     queryFn: async () => {
       const { count, error } = await supabase
         .from(table as never)
-        .select("*", { count: "exact", head: true });
+        .select("id", { count: "exact", head: true });
       if (error) throw error;
       return count ?? 0;
     },
@@ -36,7 +36,7 @@ function usePendingReviewCount() {
     queryFn: async () => {
       const { count, error } = await supabase
         .from("reviews" as never)
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("status", "pending");
       if (error) throw error;
       return count ?? 0;
