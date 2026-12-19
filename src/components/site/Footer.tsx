@@ -10,7 +10,8 @@ import { trackEmailClick, trackPhoneClick, trackWhatsappClick } from "@/lib/anal
 
 export function Footer() {
   const { brandName, business, googleReviewUrl } = useSiteBrand();
-  const waHref = `https://wa.me/${(business.whatsappPhone || "").replace(/[^\d]/g, "")}`;
+  const waDigits = (business.whatsappPhone || "").replace(/[^\d]/g, "");
+  const waHref = waDigits ? `https://wa.me/${waDigits}` : "";
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const subscribe = useServerFn(subscribeToNewsletter);
@@ -80,9 +81,13 @@ export function Footer() {
         <div className="col-span-2 sm:col-span-1 lg:col-span-2">
           <h4 className="font-display font-semibold text-ink mb-5">Address</h4>
           <address className="not-italic text-sm text-body leading-relaxed space-y-2">
-            <div>{business.addressLine1}<br />{business.addressLine2}</div>
+            {business.addressLine1 || business.addressLine2 ? (
+              <div>{business.addressLine1}{business.addressLine1 ? <br /> : null}{business.addressLine2}</div>
+            ) : null}
             <div><a href={`mailto:${business.contactEmail}`} onClick={() => trackEmailClick("footer")} className="hover:text-gold transition-colors break-all">{business.contactEmail}</a></div>
-            <div><a href={`tel:${business.contactPhone.replace(/\s+/g, "")}`} onClick={() => trackPhoneClick("footer")} className="hover:text-gold transition-colors">{business.contactPhone}</a></div>
+            {business.contactPhone ? (
+              <div><a href={`tel:${business.contactPhone.replace(/\s+/g, "")}`} onClick={() => trackPhoneClick("footer")} className="hover:text-gold transition-colors">{business.contactPhone}</a></div>
+            ) : null}
           </address>
         </div>
 
@@ -108,14 +113,16 @@ export function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h4 className="font-display font-semibold text-ink mb-5">Follow Us</h4>
+          {business.facebookUrl || business.instagramUrl || business.twitterUrl || waHref ? (
+            <h4 className="font-display font-semibold text-ink mb-5">Follow Us</h4>
+          ) : null}
           <div className="flex gap-3">
             {[
               { label: "Fb", href: business.facebookUrl },
               { label: "Ig", href: business.instagramUrl },
               { label: "Tw", href: business.twitterUrl },
               { label: "Wa", href: waHref },
-            ].map((s) => (
+            ].filter((s) => s.href).map((s) => (
               <a
                 key={s.label}
                 href={s.href}

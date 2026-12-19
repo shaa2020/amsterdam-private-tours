@@ -98,6 +98,7 @@ export function ExitPopup() {
           >
             {exitPopup.ctaLabel} →
           </Link>
+          {business.whatsappPhone ? (
           <a
             href={waHref}
             target="_blank"
@@ -106,6 +107,7 @@ export function ExitPopup() {
           >
             WhatsApp us
           </a>
+          ) : null}
         </div>
 
         <p className="mt-4 text-center text-[11px] text-body">

@@ -457,6 +457,7 @@ function ToursPage() {
               >
                 Build your own tour
               </Link>
+              {business.whatsappPhone ? (
               <a
                 href={`https://wa.me/${business.whatsappPhone.replace(/[^\d]/g, "")}`}
                 onClick={() => trackWhatsappClick("tours_page")}
@@ -466,6 +467,14 @@ function ToursPage() {
               >
                 Ask on WhatsApp
               </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="px-6 py-3 rounded-full border border-ink/20 text-ink text-[11px] font-semibold uppercase tracking-widest hover:border-gold hover:text-gold transition"
+                >
+                  Send a message
+                </Link>
+              )}
             </div>
           </div>
         </div>

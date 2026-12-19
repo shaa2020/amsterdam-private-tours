@@ -33,7 +33,16 @@ function SetPasswordPage() {
       // (implicit flow) or via a ?code= exchange (PKCE flow).
       const url = new URL(window.location.href);
       const code = url.searchParams.get("code");
-      if (code) {
+      const tokenHash = url.searchParams.get("token_hash");
+      const type = url.searchParams.get("type");
+      if (tokenHash && (type === "recovery" || type === "invite")) {
+        try {
+          await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+          window.history.replaceState(null, "", url.pathname);
+        } catch {
+          /* handled by the session check below */
+        }
+      } else if (code) {
         try {
           await supabase.auth.exchangeCodeForSession(code);
         } catch {

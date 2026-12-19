@@ -124,7 +124,7 @@ function InvoicePage() {
       </button>
 
       <p className="mt-8 text-xs text-muted-foreground">
-        {brandName} · {business.addressLine1}, {business.addressLine2} · {business.footerLegal}
+        {[brandName, [business.addressLine1, business.addressLine2].filter(Boolean).join(", "), business.footerLegal].filter(Boolean).join(" · ")}
       </p>
     </main>
   );

@@ -8,7 +8,7 @@ import { getBookingForManage, requestBookingChange } from "@/lib/booking-changes
 import { CANCELLATION_POLICY_FULL } from "@/lib/cancellation";
 import { Calendar, Users, Loader2, ArrowLeft, MessageCircle, Plus, Clock } from "lucide-react";
 
-import { WHATSAPP_PHONE, BRAND_NAME } from "@/config/site";
+import { WHATSAPP_PHONE, BRAND_NAME, CONTACT_EMAIL } from "@/config/site";
 export const Route = createFileRoute("/booking/manage")({
   component: ManageBookingPage,
   head: () => ({
@@ -92,9 +92,10 @@ function ManageBookingPage() {
   };
 
   const whatsappLink = (b: BookingView) => {
-    const phone = b.phone || WHATSAPP_PHONE;
-    const num = phone.replace(/[^\d]/g, "");
+    // Message the business (never the guest's own number).
+    const num = WHATSAPP_PHONE.replace(/[^\d]/g, "");
     const msg = `Hi, I'd like to make a change to my booking ${b.id.slice(0, 8)} for ${b.tour_title || "my tour"}.`;
+    if (!num) return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Booking ${b.id.slice(0, 8)}`)}&body=${encodeURIComponent(msg)}`;
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   };
 

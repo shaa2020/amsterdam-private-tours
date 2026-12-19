@@ -93,8 +93,9 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   doc.text(brand.brandName, M, 52);
   set("normal", 8.5, [186, 200, 220]);
   doc.text("PRIVATE DAY TOURS  ·  AMSTERDAM", M, 68);
-  doc.text(brand.business.addressLine1, M, 86);
-  doc.text(brand.business.addressLine2, M, 98);
+  const addr = [brand.business.addressLine1, brand.business.addressLine2].filter(Boolean);
+  if (addr[0]) doc.text(addr[0], M, 86);
+  if (addr[1]) doc.text(addr[1], M, 98);
   doc.text(
     [brand.business.contactEmail, brand.business.contactPhone].filter(Boolean).join("  ·  "),
     M,
@@ -246,11 +247,11 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   doc.line(M, fy - 16, right, fy - 16);
   set("normal", 8, MUTED);
   doc.text(
-    `${brand.brandName} · ${brand.business.addressLine1}, ${brand.business.addressLine2}`,
+    [brand.brandName, [brand.business.addressLine1, brand.business.addressLine2].filter(Boolean).join(", ")].filter(Boolean).join(" · "),
     M,
     fy,
   );
-  doc.text(brand.business.footerLegal, M, fy + 12);
+  if (brand.business.footerLegal) doc.text(brand.business.footerLegal, M, fy + 12);
   doc.text(number, right, fy + 12, { align: "right" });
 
   return { doc, number };

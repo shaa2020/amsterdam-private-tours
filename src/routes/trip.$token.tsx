@@ -252,7 +252,7 @@ function TripPage() {
         )
       )}
 
-      <a href={`https://wa.me/${office}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background py-4 text-sm font-semibold text-ink">
+      <a href={office ? `https://wa.me/${office}` : `mailto:${DEFAULT_BUSINESS.contactEmail}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background py-4 text-sm font-semibold text-ink">
         <MessageCircle className="w-4 h-4 text-gold" /> Need help? Message us
       </a>
     </Shell>

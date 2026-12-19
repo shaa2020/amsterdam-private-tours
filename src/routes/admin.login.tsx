@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { requestPasswordReset } from "@/lib/password-reset.functions";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useSiteBrand } from "@/lib/brand";
@@ -21,20 +23,21 @@ function AdminLoginPage() {
   const [resetting, setResetting] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
+  const requestReset = useServerFn(requestPasswordReset);
   const sendReset = async () => {
     if (!email.trim()) {
       toast.error("Enter your email address first.");
       return;
     }
     setResetting(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/admin/set-password`,
-    });
-    setResetting(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await requestReset({ data: { email: email.trim() } });
+    } catch {
+      setResetting(false);
+      toast.error("Could not send the reset link. Please try again.");
       return;
     }
+    setResetting(false);
     setResetSent(true);
     toast.success("Reset link sent — check your inbox.");
   };

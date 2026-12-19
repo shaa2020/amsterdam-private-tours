@@ -35,13 +35,15 @@ export const GROUP_MAX_GUESTS = 6;
 
 /** Defaults until set in Admin → Settings. Replace with your real details. */
 export const CONTACT_EMAIL = `info@${SITE_DOMAIN}`;
-export const CONTACT_PHONE = "+31 20 000 0000"; // TODO: your Dutch phone number
-export const WHATSAPP_PHONE = "+31200000000"; // TODO: same number, digits only after +
-export const ADDRESS_LINE1 = "Prins Hendrikkade 1"; // TODO: your business address
-export const ADDRESS_LINE2 = "1012 JD Amsterdam, Netherlands";
-export const POSTAL_CODE = "1012 JD";
+/* Empty = not shown anywhere on the site. Set the real values in Admin → Settings
+   (or here). Phone and WhatsApp buttons appear automatically once a number is set. */
+export const CONTACT_PHONE: string = ""; // e.g. "+31 6 1234 5678"
+export const WHATSAPP_PHONE: string = ""; // e.g. "+31612345678"
+export const ADDRESS_LINE1: string = ""; // e.g. street and number
+export const ADDRESS_LINE2 = "Amsterdam, Netherlands";
+export const POSTAL_CODE: string = "";
 /** Shown in the footer. Dutch businesses show their KvK and BTW numbers. */
-export const LEGAL_LINE = "KvK 00000000 · BTW NL000000000B01"; // TODO
+export const LEGAL_LINE: string = ""; // e.g. "KvK 12345678 · BTW NL123456789B01"
 
 /** Cruise-ship arrivals source (Admin → Cruise arrivals). */
 export const CRUISE_PORT_NAME = "Amsterdam Cruise Port (PTA)";
@@ -51,8 +53,14 @@ export const CRUISE_SOURCE_URL = "https://cruisedig.com/ports/amsterdam-netherla
 export const GUIDE_PATH = "/amsterdam-guide";
 export const GUIDE_TITLE = "Amsterdam Travel Guide";
 
-export const PHONE_TEL = `tel:${WHATSAPP_PHONE}`;
+export const PHONE_TEL = CONTACT_PHONE ? `tel:${CONTACT_PHONE.replace(/\s+/g, "")}` : "";
 export const WHATSAPP_DIGITS = WHATSAPP_PHONE.replace(/\D/g, "");
+
+/** True when a phone value is a real number (not empty or a 0000 placeholder). */
+export function isRealPhone(v?: string | null): v is string {
+  const d = (v || "").replace(/\D/g, "");
+  return d.length >= 8 && !/0{6,}/.test(d);
+}
 
 /** Absolute URL on this site. */
 export const siteUrl = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

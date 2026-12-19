@@ -48,6 +48,8 @@ const isPlaceholder = (v?: string | null) => !v || /0{4,}/.test(v.replace(/\D/g,
 /** Label above the heading of each email, keyed by template / label. */
 const EYEBROWS: Record<string, string> = {
   booking_received: "Request received",
+  password_reset: "Account",
+  team_invite: "Team invite",
   booking_confirmation: "Booking confirmed",
   payment_request: "Payment",
   tour_reminder: "See you tomorrow",
@@ -199,7 +201,7 @@ export async function sendBrandedEmail(
   const phone = !isPlaceholder(input.contactPhone) ? input.contactPhone : !isPlaceholder(CONTACT_PHONE) ? CONTACT_PHONE : null;
   const wa = !isPlaceholder(input.whatsappPhone) ? input.whatsappPhone : !isPlaceholder(WHATSAPP_PHONE) ? WHATSAPP_PHONE : null;
   const element = React.createElement(BookingNotice, {
-    audience: label === "owner_alert" ? "team" : "guest",
+    audience: label === "owner_alert" ? "team" : label === "password_reset" || label === "team_invite" ? "account" : "guest",
     eyebrow: EYEBROWS[label],
     whatsappUrl: wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : undefined,
     legalLine: isPlaceholder(LEGAL_LINE) ? undefined : LEGAL_LINE,
@@ -253,6 +255,13 @@ export async function sendBrandedEmail(
       error_message: "Failed to enqueue email",
     });
     throw new Error("Could not queue the email");
+  }
+
+  // Send now instead of waiting for the 30-second job (which stays as the retry backup).
+  try {
+    await (supabase as unknown as { rpc: (fn: string) => Promise<unknown> }).rpc("email_queue_dispatch");
+  } catch {
+    /* the scheduled job will pick it up */
   }
 
   return { sent: true as const, queued: true as const, messageId };

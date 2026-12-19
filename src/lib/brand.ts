@@ -17,6 +17,7 @@ import {
   COUNTRY,
   LEGAL_LINE,
   WHATSAPP_PHONE,
+  isRealPhone,
 } from "@/config/site";
 export const DEFAULT_BRAND_NAME = BRAND_NAME;
 export const DEFAULT_BRAND_TAGLINE = BRAND_TAGLINE;
@@ -31,9 +32,9 @@ export const DEFAULT_BUSINESS = {
   addressLine2: ADDRESS_LINE2,
   city: CITY_LOCAL,
   country: COUNTRY,
-  instagramUrl: "https://instagram.com",
-  facebookUrl: "https://facebook.com",
-  twitterUrl: "https://twitter.com",
+  instagramUrl: "",
+  facebookUrl: "",
+  twitterUrl: "",
   footerTagline: "",
   footerLegal: LEGAL_LINE,
 };
@@ -181,8 +182,8 @@ export type SiteBrand = {
 function mapBusiness(d: any): BusinessInfo {
   return {
     contactEmail: d?.contact_email || DEFAULT_BUSINESS.contactEmail,
-    contactPhone: d?.contact_phone || DEFAULT_BUSINESS.contactPhone,
-    whatsappPhone: d?.whatsapp_phone || DEFAULT_BUSINESS.whatsappPhone,
+    contactPhone: isRealPhone(d?.contact_phone) ? d.contact_phone : isRealPhone(DEFAULT_BUSINESS.contactPhone) ? DEFAULT_BUSINESS.contactPhone : "",
+    whatsappPhone: isRealPhone(d?.whatsapp_phone) ? d.whatsapp_phone : isRealPhone(DEFAULT_BUSINESS.whatsappPhone) ? DEFAULT_BUSINESS.whatsappPhone : "",
     addressLine1: d?.address_line1 || DEFAULT_BUSINESS.addressLine1,
     addressLine2: d?.address_line2 || DEFAULT_BUSINESS.addressLine2,
     city: d?.city || DEFAULT_BUSINESS.city,

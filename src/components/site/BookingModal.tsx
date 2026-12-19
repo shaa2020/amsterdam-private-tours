@@ -163,6 +163,11 @@ export function BookingModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const waNumber = (business.whatsappPhone || "").replace(/[^\d]/g, "");
+    if (!waNumber) {
+      // No WhatsApp number yet: continue on the tour page, which takes the booking request.
+      window.location.href = `/tours/${tour.slug}`;
+      return;
+    }
     const lines = [
       `Hello ${BRAND_NAME}! I'd like to book a tour.`,
       ``,
@@ -318,7 +323,7 @@ export function BookingModal({
                 <div className="mt-auto space-y-2.5 text-sm text-white/85">
                   <div className="flex items-center gap-2.5"><Clock className="w-4 h-4 text-gold" />{durationLabel}</div>
                   <div className="flex items-center gap-2.5"><MapPin className="w-4 h-4 text-gold" />{tour.tagline}</div>
-                  <div className="flex items-center gap-2.5"><span className="text-gold text-base">★</span>4.9 · private tour</div>
+                  <div className="flex items-center gap-2.5"><span className="text-gold text-base">●</span>Private · up to 6 guests</div>
                 </div>
               </div>
             </div>
@@ -422,11 +427,11 @@ export function BookingModal({
                   <p>{tooSoonMessage(bookingCutoffHours)}</p>
                   <a
                     href={whatsappHref(business.whatsappPhone, `Hi ${BRAND_NAME}! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a car available?`)}
-                    target="_blank"
+                    target={business.whatsappPhone ? "_blank" : undefined}
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-2 font-semibold text-gold underline"
                   >
-                    Check availability on WhatsApp
+                    {business.whatsappPhone ? "Check availability on WhatsApp" : "Ask us about availability"}
                   </a>
                 </div>
               )}
@@ -519,7 +524,7 @@ export function BookingModal({
                     <p className="font-display font-bold text-3xl text-gold leading-none">€{total}</p>
                   </div>
                   <p className="text-[10px] text-body text-right max-w-[160px]">
-                    Reserve via WhatsApp and pay later, or pay instantly with PayPal.
+                    {business.whatsappPhone ? "Reserve via WhatsApp and pay later, or pay instantly with PayPal." : "Book now and pay later. We confirm personally."}
                   </p>
                 </div>
                 {/* Pay in full or leave a deposit */}
@@ -560,7 +565,7 @@ export function BookingModal({
                     disabled={paying || !date || !time || !name || !contact || !isPhone(phone)}
                     className="w-full px-5 py-3.5 rounded-full bg-ink text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-gold transition disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_6px_15px_rgba(10,10,10,0.2)]"
                   >
-                    Reserve via WhatsApp
+                    {business.whatsappPhone ? "Reserve via WhatsApp" : "Continue booking"}
                   </button>
                 </div>
 

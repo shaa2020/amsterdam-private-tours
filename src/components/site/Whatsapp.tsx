@@ -8,6 +8,8 @@ import { SITE_URL } from "@/config/site";
 /** Builds a wa.me link with a context-aware pre-filled message. */
 export function whatsappHref(phone: string, message?: string) {
   const digits = (phone || "").replace(/[^\d]/g, "");
+  // No WhatsApp number set yet: send people to the contact form instead.
+  if (!digits) return "/contact";
   const text = message ? `?text=${encodeURIComponent(message)}` : "";
   return `https://wa.me/${digits}${text}`;
 }
@@ -33,6 +35,7 @@ export function WhatsappInline({
   children?: React.ReactNode;
 }) {
   const { business, whatsappReplyLine } = useSiteBrand();
+  if (!business.whatsappPhone) return null;
   return (
     <a
       href={whatsappHref(business.whatsappPhone, message)}
@@ -114,7 +117,7 @@ export function WhatsappFab() {
         <PromoSlot placement="bottom" />
       </div>
 
-      {showPrompt && (
+      {showPrompt && business.whatsappPhone && (
         <div className="hidden lg:block fixed bottom-24 right-6 z-40 max-w-[240px] rounded-xl bg-white border border-border shadow-[0_12px_40px_rgba(10,10,10,0.18)] p-3 animate-fade-in">
           <button
             onClick={dismiss}
@@ -142,6 +145,7 @@ export function WhatsappFab() {
       )}
 
       {/* Desktop only — on mobile the sticky booking bar already carries a WhatsApp button. */}
+      {business.whatsappPhone ? (
       <a
         href={whatsappHref(business.whatsappPhone, message)}
         target="_blank"
@@ -152,6 +156,7 @@ export function WhatsappFab() {
       >
         <WhatsappIcon className="w-7 h-7" />
       </a>
+      ) : null}
 
     </>
   );

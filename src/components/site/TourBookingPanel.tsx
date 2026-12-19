@@ -492,11 +492,11 @@ export function TourBookingPanel({
                   <p>{tooSoonMessage(bookingCutoffHours)}</p>
                   <a
                     href={whatsappHref(business.whatsappPhone, `Hi ${BRAND_NAME}! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a car available?`)}
-                    target="_blank"
+                    target={business.whatsappPhone ? "_blank" : undefined}
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-2 font-semibold text-gold underline"
                   >
-                    Check availability on WhatsApp
+                    {business.whatsappPhone ? "Check availability on WhatsApp" : "Ask us about availability"}
                   </a>
                 </div>
               )}

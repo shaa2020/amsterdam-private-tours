@@ -34,7 +34,7 @@ export interface BookingNoticeProps {
   /** Small label above the heading, e.g. "Booking confirmed". */
   eyebrow?: string;
   /** "guest" mails carry help and footer links; "team" mails are internal alerts. */
-  audience?: "guest" | "team";
+  audience?: "guest" | "team" | "account";
 }
 
 /* Brand: black, red and white. Inline styles only: email clients ignore <style>. */
@@ -111,6 +111,7 @@ const BookingNotice = ({
   const ref = rows.find((r) => /reference/i.test(r.label));
   const detailRows = rows.filter((r) => r !== ref);
   const guest = audience === "guest";
+  const account = audience === "account";
 
   return (
     <Html lang="en" dir="ltr">
@@ -128,7 +129,7 @@ const BookingNotice = ({
               </Column>
               <Column align="right" style={{ verticalAlign: "middle" }}>
                 <Text style={{ color: "#bdbdbd", fontSize: "12px", lineHeight: "18px", margin: 0 }}>
-                  {guest ? BRAND_TAGLINE : "Team alert"}
+                  {guest ? BRAND_TAGLINE : account ? "Admin account" : "Team alert"}
                   <br />
                   <span style={{ color: "#ffffff" }}>from Amsterdam</span>
                 </Text>
@@ -245,7 +246,9 @@ const BookingNotice = ({
             <Text style={{ ...small, color: "#9a9a9a", marginTop: "10px" }}>
               {guest
                 ? `You are receiving this email because you booked or contacted ${brandName}.`
-                : `Internal alert from your ${brandName} website.`}
+                : account
+                  ? `Sent because of a request for your ${brandName} admin account.`
+                  : `Internal alert from your ${brandName} website.`}
             </Text>
           </Section>
         </Container>

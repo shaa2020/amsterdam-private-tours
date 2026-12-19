@@ -6,12 +6,14 @@ import { useSiteBrand } from "@/lib/brand";
 import { PromoTopBar } from "@/components/promo/PromoSlot";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 
-import { ADDRESS_LINE1, CITY_LOCAL, CONTACT_PHONE, PHONE_TEL } from "@/config/site";
+import { CITY_LOCAL, isRealPhone } from "@/config/site";
 export function Nav({ overlay = false }: { overlay?: boolean }) {
   // overlay kept for API compat but ignored — header is always visible & solid
   void overlay;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { brandName } = useSiteBrand();
+  const { brandName, business } = useSiteBrand();
+  const phone = isRealPhone(business.contactPhone) ? business.contactPhone : "";
+  const phoneTel = phone ? `tel:${phone.replace(/\s+/g, "")}` : "";
 
   // Lock body scroll when mobile menu open
   useEffect(() => {
@@ -40,18 +42,24 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
       <div className="hidden md:block bg-ink text-white">
         <div className="container-x flex items-center justify-between h-9 text-[11px]">
           <div className="flex items-center gap-6">
-            <a href={PHONE_TEL}
-              onClick={() => trackPhoneClick("nav")} className="flex items-center gap-2 hover:text-gold transition-colors">
-              <PhoneIcon /> {CONTACT_PHONE}
-            </a>
+            {phone ? (
+              <a href={phoneTel}
+                onClick={() => trackPhoneClick("nav")} className="flex items-center gap-2 hover:text-gold transition-colors">
+                <PhoneIcon /> {phone}
+              </a>
+            ) : (
+              <a href={`mailto:${business.contactEmail}`} className="hover:text-gold transition-colors">
+                {business.contactEmail}
+              </a>
+            )}
             <span className="flex items-center gap-2 text-white/70">
-              <PinIcon /> {ADDRESS_LINE1}, {CITY_LOCAL}
+              <PinIcon /> {business.addressLine1 ? `${business.addressLine1}, ${CITY_LOCAL}` : `${CITY_LOCAL}, Netherlands`}
             </span>
           </div>
           <div className="flex items-center gap-5">
-            <a href="https://instagram.com" aria-label="Instagram" className="hover:text-gold transition-colors"><IgIcon /></a>
-            <a href="https://facebook.com" aria-label="Facebook" className="hover:text-gold transition-colors"><FbIcon /></a>
-            <span className="opacity-30">|</span>
+            {business.instagramUrl ? <a href={business.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-gold transition-colors"><IgIcon /></a> : null}
+            {business.facebookUrl ? <a href={business.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-gold transition-colors"><FbIcon /></a> : null}
+            {business.instagramUrl || business.facebookUrl ? <span className="opacity-30">|</span> : null}
             <Link to="/booking/manage" className="hover:text-gold transition-colors">Manage / extend booking</Link>
             <span className="opacity-30">|</span>
             <LanguageSwitcher className="text-white/80" />
@@ -132,13 +140,15 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             >
               Send an inquiry
             </Link>
-            <a
-              href={PHONE_TEL}
-              onClick={() => trackPhoneClick("nav")}
-              className="mt-2 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-md border border-border text-ink text-[15px] font-semibold"
-            >
-              <PhoneIcon /> {CONTACT_PHONE}
-            </a>
+            {phone ? (
+              <a
+                href={phoneTel}
+                onClick={() => trackPhoneClick("nav")}
+                className="mt-2 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-md border border-border text-ink text-[15px] font-semibold"
+              >
+                <PhoneIcon /> {phone}
+              </a>
+            ) : null}
             <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-ink">
               <span className="uppercase tracking-widest text-body text-[11px]">Language</span>
               <LanguageSwitcher />

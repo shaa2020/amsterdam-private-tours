@@ -20,7 +20,8 @@ import { aggregateReviews, useTourReviews } from "@/lib/reviews";
 import { useEffect } from "react";
 import { trackTourView, trackBookingCtaClick, trackWhatsappClick } from "@/lib/analytics";
 
-import { SITE_URL, WHATSAPP_DIGITS, BRAND_NAME } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
+import { useSiteBrand } from "@/lib/brand";
 function TourViewTracker({ tour, value }: { tour: { id?: string | null; slug?: string | null; title?: string | null }; value: number }) {
   useEffect(() => {
     trackTourView(tour, value);
@@ -152,6 +153,7 @@ function TourPage() {
   const { data: tour, isLoading, isError, error } = useTour(slug);
   const { data: allTours = [] } = useTours();
   const { data: reviews = [] } = useTourReviews(slug);
+  const { business } = useSiteBrand();
   const reviewStats = aggregateReviews(reviews);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [optionId, setOptionId] = useState<string | null>(null);
@@ -369,13 +371,15 @@ function TourPage() {
         {/* Sticky booking panel (desktop) */}
         <aside className="hidden lg:block lg:sticky lg:top-28 h-fit">
           <TourBookingPanel tour={tour} selectedOption={selectedOption} onSelectOption={setOptionId} />
+          {business.whatsappPhone ? (
           <a
-            href={`https://wa.me/${WHATSAPP_DIGITS}`}
+            href={`https://wa.me/${business.whatsappPhone.replace(/[^\d]/g, "")}`}
             onClick={() => trackWhatsappClick("tour_detail_concierge")}
             className="mt-3 w-full block text-center border border-border text-ink py-3.5 rounded-full text-[12px] font-semibold uppercase tracking-widest hover:border-gold hover:text-gold transition"
           >
             WhatsApp Concierge
           </a>
+          ) : null}
         </aside>
       </section>
 

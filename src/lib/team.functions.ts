@@ -99,16 +99,18 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
     let userId = existing?.users.find((u) => u.email?.toLowerCase() === data.email.toLowerCase())?.id;
 
+    void redirectTo;
+    const { sendPasswordLink } = await import("./auth-links.server");
     if (!userId) {
-      const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
-        data: { full_name: data.fullName ?? null },
-        redirectTo,
+      const res = await sendPasswordLink(supabaseAdmin, {
+        email: data.email,
+        kind: "invite",
+        fullName: data.fullName ?? null,
       });
-      if (error) throw new Error(error.message);
-      userId = invited.user?.id;
+      userId = res.userId;
     } else {
       // Existing account: send a password link instead of a duplicate invite.
-      await supabaseAdmin.auth.resetPasswordForEmail(data.email, { redirectTo });
+      await sendPasswordLink(supabaseAdmin, { email: data.email, kind: "recovery" });
     }
     if (!userId) throw new Error("Could not create the team member.");
 
@@ -200,9 +202,9 @@ export const sendTeamPasswordReset = createServerFn({ method: "POST" })
     await assertPermission(context, "team.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(data.email, {
-      redirectTo: `${safeOrigin(data.origin)}/admin/set-password`,
-    });
-    if (error) throw new Error(error.message);
+    void safeOrigin(data.origin);
+    const { sendPasswordLink } = await import("./auth-links.server");
+    const res = await sendPasswordLink(supabaseAdmin, { email: data.email, kind: "recovery" });
+    if (!res.sent) throw new Error("No account found for that email.");
     return { ok: true };
   });

@@ -138,7 +138,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
               "@id": `${SITE_URL}/#org`,
               name: `${BRAND_NAME}`,
               url: `${SITE_URL}`,
-              telephone: WHATSAPP_PHONE,
+              ...(WHATSAPP_PHONE ? { telephone: WHATSAPP_PHONE } : {}),
               email: CONTACT_EMAIL,
               priceRange: "€€",
               address: {

@@ -80,6 +80,7 @@ export function StickyBookBar() {
         >
           Book now
         </Link>
+        {business.whatsappPhone ? (
         <a
           href={whatsappHref(
             business.whatsappPhone,
@@ -93,6 +94,7 @@ export function StickyBookBar() {
         >
           <WhatsappIcon className="w-5 h-5" />
         </a>
+        ) : null}
       </div>
     </div>
   );

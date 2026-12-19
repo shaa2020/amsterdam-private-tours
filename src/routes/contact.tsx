@@ -126,17 +126,19 @@ function ContactPage() {
         <div>
           <p className="eyebrow text-gold mb-3">Get in touch</p>
           <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-8 leading-tight">
-            Three ways to reach us.
+            {business.whatsappPhone || business.contactPhone ? "Ways to reach us." : "Write to us, we reply the same day."}
           </h2>
 
           <div className="space-y-4 mb-10">
+            {business.whatsappPhone ? (
             <ContactRow
               icon={<WhatsappIco />}
               label="WhatsApp · fastest"
-              value={business.contactPhone}
+              value={business.whatsappPhone}
               href={waHref}
               onClick={() => trackWhatsappClick("contact_page")}
             />
+            ) : null}
             <ContactRow
               icon={<MailIco />}
               label="Email"
@@ -146,9 +148,10 @@ function ContactPage() {
             />
             <ContactRow
               icon={<PinIco />}
-              label="Office"
-              value={`${business.addressLine1}, ${business.addressLine2}`}
+              label={business.addressLine1 ? "Office" : "Based in"}
+              value={[business.addressLine1, business.addressLine2].filter(Boolean).join(", ")}
             />
+            {business.contactPhone ? (
             <ContactRow
               icon={<PhoneIco />}
               label="Phone · Direct"
@@ -156,13 +159,14 @@ function ContactPage() {
               href={telHref}
               onClick={() => trackPhoneClick("contact_page")}
             />
+            ) : null}
           </div>
 
 
           <div className="rounded-2xl overflow-hidden border border-border h-[280px]">
             <iframe
               title={`${BRAND_NAME} office on map`}
-              src="https://www.openstreetmap.org/export/embed.html?bbox=-9.142%2C38.712%2C-9.122%2C38.722&layer=mapnik"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=4.880%2C52.368%2C4.912%2C52.384&layer=mapnik"
               className="w-full h-full"
               loading="lazy"
             />
