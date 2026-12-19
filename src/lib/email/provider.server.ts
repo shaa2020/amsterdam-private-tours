@@ -5,6 +5,10 @@
  *    own domain verified in Resend before it can mail customers.
  *  - BREVO_API_KEY: Brevo (free: 300 e-mails/day). Can start with a single
  *    verified sender address while you have no domain yet.
+ *  - Otherwise Cloudflare Email Sending through the EMAIL binding in
+ *    wrangler.jsonc. Free, but on the free plan it only delivers to addresses
+ *    verified in Cloudflare Email Routing (the owner's inbox), so owner alerts
+ *    work and guest e-mails need Brevo or Resend.
  *
  * Errors carry `status` so the queue worker can tell rate limits (429) and
  * refusals (403) apart, as it did with the previous provider.
@@ -31,7 +35,9 @@ export class EmailProviderError extends Error {
 }
 
 export function emailProviderConfigured() {
-  return Boolean(process.env["RESEND_API_KEY"] || process.env["BREVO_API_KEY"]);
+  return Boolean(
+    process.env["RESEND_API_KEY"] || process.env["BREVO_API_KEY"] || process.env["CF_EMAIL_BINDING"],
+  );
 }
 
 function parseFrom(from: string) {
@@ -103,8 +109,70 @@ export async function sendEmail(mail: OutgoingEmail): Promise<void> {
     return;
   }
 
+  if (process.env["CF_EMAIL_BINDING"]) {
+    await sendWithCloudflare(mail, headers);
+    return;
+  }
+
   throw new EmailProviderError(
-    "No email provider configured (RESEND_API_KEY or BREVO_API_KEY).",
+    "No email provider configured (RESEND_API_KEY, BREVO_API_KEY or the Cloudflare EMAIL binding).",
     503,
   );
+}
+
+/* ----------------------------- Cloudflare ----------------------------- */
+
+const b64 = (s: string) => {
+  const bytes = new TextEncoder().encode(s);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/.{1,76}/g, "$&\r\n");
+};
+const encodeWord = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s).replace(/\r\n/g, "")}?=`);
+
+function buildMime(mail: OutgoingEmail, from: { name?: string; email: string }, extra: Record<string, string>) {
+  const boundary = `qh-${crypto.randomUUID()}`;
+  const lines = [
+    `From: ${from.name ? `"${encodeWord(from.name)}" ` : ""}<${from.email}>`,
+    `To: <${mail.to}>`,
+    ...(mail.reply_to ? [`Reply-To: ${mail.reply_to}`] : []),
+    `Subject: ${encodeWord(mail.subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@${from.email.split("@")[1]}>`,
+    "MIME-Version: 1.0",
+    ...Object.entries(extra).map(([k, v]) => `${k}: ${v}`),
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(mail.text || mail.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()),
+    `--${boundary}`,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(mail.html),
+    `--${boundary}--`,
+    "",
+  ];
+  return lines.join("\r\n");
+}
+
+async function sendWithCloudflare(mail: OutgoingEmail, extra: Record<string, string>) {
+  // Runtime-only modules of the Workers platform; kept out of the bundler's reach.
+  const workersMod = "cloudflare:workers";
+  const emailMod = "cloudflare:email";
+  const { env } = (await import(/* @vite-ignore */ workersMod)) as { env: Record<string, any> };
+  const { EmailMessage } = (await import(/* @vite-ignore */ emailMod)) as { EmailMessage: any };
+  const binding = env[process.env["CF_EMAIL_BINDING"] as string];
+  if (!binding) throw new EmailProviderError("Cloudflare EMAIL binding missing.", 503);
+  const from = parseFrom(mail.from);
+  try {
+    await binding.send(new EmailMessage(from.email, mail.to, buildMime(mail, from, extra)));
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    // Free plan: only verified addresses. Treat as a refusal, not something to retry.
+    throw new EmailProviderError(`Cloudflare email refused: ${msg.slice(0, 200)}`, 403);
+  }
 }

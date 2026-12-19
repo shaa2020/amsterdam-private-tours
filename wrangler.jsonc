@@ -8,6 +8,10 @@
   "vars": {
     "SUPABASE_URL": "https://neezvtlvsyvqsitvsccu.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lZXp2dGx2c3l2cXNpdHZzY2N1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzAwMzAsImV4cCI6MjExMzIwNjAzMH0.CVo2MwUX4rX-dmdG6jJci6EYeL4b04VNU74_ogR26ss",
-    "SUPABASE_PROJECT_ID": "neezvtlvsyvqsitvsccu"
-  }
+    "SUPABASE_PROJECT_ID": "neezvtlvsyvqsitvsccu",
+    "CF_EMAIL_BINDING": "EMAIL"
+  },
+  // Free Cloudflare Email Sending. On the free plan it only reaches addresses
+  // verified in Email Routing (the owner's inbox); guests need Brevo/Resend.
+  "send_email": [{ "name": "EMAIL" }]
 }
