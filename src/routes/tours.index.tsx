@@ -176,7 +176,7 @@ function ToursPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
 
       {/* PAGE HEADER */}
-      <header className="relative pt-[78px]">
+      <header className="relative pt-[68px] md:pt-[114px]">
         <div className="relative h-[300px] md:h-[360px] overflow-hidden">
           <MediaImage
             src={heroImageUrl}
@@ -185,8 +185,10 @@ function ToursPage() {
             fetchPriority="high"
             wrapperClassName="absolute inset-0"
             className="absolute inset-0 w-full h-full object-cover"
+            scene="hero"
+            tone="dark"
           />
-          <div className="absolute inset-0 bg-ink/60" />
+          <div className={`absolute inset-0 ${heroImageUrl ? "bg-ink/60" : "bg-gradient-to-r from-ink/85 via-ink/50 to-ink/10"}`} />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
             <p className="eyebrow text-white/80 mb-3">Zaanse Schans · Volendam · Keukenhof · Delft</p>
             <h1 className="font-display font-bold text-white text-4xl md:text-6xl mb-4 leading-[1.05] max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]">

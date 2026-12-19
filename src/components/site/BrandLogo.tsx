@@ -51,19 +51,20 @@ export function BrandLogo({
 }
 
 export function FallbackBrandMark() {
+  // Black tile with Amsterdam's three crosses (the "XXX" of the city arms).
+  const x = (cy: number) => (
+    <path
+      key={cy}
+      d={`M16.5 ${cy - 4.5} L25.5 ${cy + 4.5} M25.5 ${cy - 4.5} L16.5 ${cy + 4.5}`}
+      stroke="#d71920"
+      strokeWidth="3"
+      strokeLinecap="square"
+    />
+  );
   return (
-    <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id="luzde-mark" x1="6" y1="5" x2="35" y2="37" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--primary)" />
-          <stop offset="1" stopColor="var(--foreground)" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="38" height="38" rx="11" fill="url(#luzde-mark)" />
-      <circle cx="21" cy="21" r="9.2" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" />
-      <path d="M21 8.5v4.5M21 29v4.5M8.5 21H13M29 21h4.5M12.5 12.5l3.2 3.2M26.3 26.3l3.2 3.2M29.5 12.5l-3.2 3.2M15.7 26.3l-3.2 3.2" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M21 11.5c2.7 3.7 4 6.6 4 8.7 0 2.7-1.8 5.1-4 5.1s-4-2.4-4-5.1c0-2.1 1.3-5 4-8.7Z" fill="white" />
-      <path d="M21 14.2c1.4 2 2.1 3.6 2.1 4.9 0 1.5-0.9 2.9-2.1 2.9s-2.1-1.4-2.1-2.9c0-1.3 0.7-2.9 2.1-4.9Z" fill="var(--primary)" />
+    <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="1" y="1" width="40" height="40" rx="9" fill="#0a0a0a" />
+      {[9.5, 21, 32.5].map(x)}
     </svg>
   );
 }

@@ -229,8 +229,11 @@ function TourPage() {
           fetchPriority="high"
           wrapperClassName="absolute inset-0"
           className="absolute inset-0 w-full h-full object-cover animate-[scale-in_1.4s_var(--ease-out-expo)]"
+          tone="dark"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/40" />
+        <div
+          className={`absolute inset-0 bg-gradient-to-t ${tour.image ? "from-ink/85 via-ink/30 to-ink/40" : "from-ink/80 via-ink/10 to-transparent"}`}
+        />
         <div className="absolute inset-0 flex items-end pb-16 md:pb-20">
           <div className="container-x w-full text-white">
             <nav className="flex items-center gap-2 text-[12px] text-white/70 mb-4 animate-[fade-up_0.7s_var(--ease-out-expo)_both]">

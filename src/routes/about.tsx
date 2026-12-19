@@ -41,7 +41,7 @@ function AboutPage() {
       {/* Page header */}
       <header className="relative pt-[120px] pb-12">
         <div className="relative h-[320px] md:h-[380px] overflow-hidden">
-          <MediaImage src={aboutImageUrl} alt={`${BRAND_NAME} private tour car in the Dutch countryside`} loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
+          <MediaImage src={aboutImageUrl} alt={`${BRAND_NAME} private tour car in the Dutch countryside`} loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" scene="hero" tone="dark" />
           <div className="absolute inset-0 bg-ink/55" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
             <p className="eyebrow text-white/80 mb-3">◆  Who we are</p>

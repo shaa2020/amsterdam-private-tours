@@ -48,6 +48,7 @@ export function LandingPage(props: LandingPageProps) {
             loading="eager"
             wrapperClassName="absolute inset-0 opacity-30"
             className="absolute inset-0 w-full h-full object-cover"
+            tone="dark"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/70 to-ink" />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Artwork, sceneFor, type ArtScene } from "./Artwork";
 
 type MediaImageProps = {
   /** Current image URL from the database. Empty/null renders a skeleton. */
@@ -13,10 +14,18 @@ type MediaImageProps = {
   /** Intrinsic pixel size — sets width/height so the browser reserves space (no layout shift). */
   width?: number;
   height?: number;
+  /**
+   * Drawn scene shown while there is no photo. Picked from the alt text when
+   * left out (e.g. "Keukenhof & the Tulip Fields" draws tulip fields).
+   */
+  scene?: ArtScene;
+  /** "dark" draws the scene at night, for headers with white text on top. */
+  tone?: "light" | "dark";
 };
 
 /**
- * Image with a skeleton placeholder.
+ * Image with a skeleton placeholder while it loads, and a drawn scene
+ * (see Artwork.tsx) when there is no photo yet.
  *
  * The database URL is the single source of truth: no bundled fallback is ever
  * shown, and changing `src` resets the loaded state (via `key`) so the previous
@@ -32,6 +41,8 @@ export function MediaImage({
   sizes,
   width,
   height,
+  scene,
+  tone,
 }: MediaImageProps) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -48,12 +59,21 @@ export function MediaImage({
     }
   }, [src]);
 
-  const showSkeleton = !src || failed || !loaded;
+  const showArtwork = !src || failed;
+  const showSkeleton = !showArtwork && !loaded;
 
   return (
     <span
       className={`block overflow-hidden ${/\b(absolute|fixed|sticky)\b/.test(wrapperClassName) ? "" : "relative"} ${wrapperClassName}`}
     >
+      {showArtwork && (
+        <Artwork
+          scene={scene ?? sceneFor(alt)}
+          tone={tone}
+          label={alt || undefined}
+          className={`absolute inset-0 h-full w-full ${className.match(/\btransition\S*|\bduration-\S+|\bgroup-hover:\S+/g)?.join(" ") ?? ""}`}
+        />
+      )}
       {showSkeleton && (
         <span
           aria-hidden="true"

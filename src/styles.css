@@ -220,6 +220,112 @@ body {
   }
 }
 
+/* Artwork (Artwork.tsx): palette by day and by night, and quiet looping motion */
+.art {
+  --a-ink: #0a0a0a;
+  --a-red: #d71920;
+  --a-paper: #f3f3f1;
+  --a-mist: #e2e2e0;
+  --a-stone: #bcbcba;
+  --a-ash: #7d7d7b;
+  --a-white: #ffffff;
+  --a-light: #ffffff;
+}
+.art-dark {
+  --a-ink: #000000;
+  --a-paper: #1b1b1b;
+  --a-mist: #121212;
+  --a-stone: #2b2b2b;
+  --a-ash: #3a3a3a;
+  --a-white: #f1f1f1;
+  --a-light: #242424;
+}
+.art * {
+  transform-box: view-box;
+}
+.art-spin {
+  animation: art-spin 14s linear infinite;
+}
+.art-bob {
+  animation: art-bob 4.5s ease-in-out infinite;
+}
+.art-drift {
+  animation: art-drift 7s ease-in-out infinite alternate;
+}
+.art-glide {
+  animation: art-glide 9s ease-in-out infinite alternate;
+}
+.art-fly {
+  animation: art-fly 11s linear infinite;
+}
+.art-drive {
+  animation: art-drive 24s linear infinite;
+}
+.art-drive-short {
+  animation: art-drive-short 9s linear infinite;
+}
+@keyframes hero-art {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes art-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-0.6deg);
+  }
+}
+@keyframes art-drift {
+  to {
+    transform: translateX(-14px);
+  }
+}
+@keyframes art-glide {
+  from {
+    transform: translate(-14px, 6px);
+  }
+  to {
+    transform: translate(10px, -4px);
+  }
+}
+@keyframes art-fly {
+  from {
+    transform: translate(-320px, 40px);
+  }
+  to {
+    transform: translate(220px, -40px);
+  }
+}
+@keyframes art-drive {
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(1240px);
+  }
+}
+@keyframes art-drive-short {
+  from {
+    transform: translateX(-260px);
+  }
+  to {
+    transform: translateX(300px);
+  }
+}
+
 /* Red underline that grows from the left on nav links */
 .link-underline {
   background-image: linear-gradient(var(--gold), var(--gold));
@@ -246,5 +352,8 @@ body {
   .motion {
     opacity: 1;
     transform: none;
+  }
+  .art * {
+    animation: none !important;
   }
 }

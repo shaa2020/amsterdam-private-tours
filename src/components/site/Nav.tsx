@@ -19,16 +19,17 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
 
+  // Desktop shows the short list; the mobile menu shows everything.
   const links = [
-    { to: "/", label: "Home" },
-    { to: "/tours", label: "Tours" },
-    { to: "/tours/custom", label: "Build Your Tour" },
-    { to: "/amsterdam-guide", label: "Explore Amsterdam" },
-    { to: "/about", label: "About" },
-    { to: "/reviews", label: "Reviews" },
-    { to: "/faq", label: "FAQ" },
-    { to: "/booking/manage", label: "Manage Booking" },
-    { to: "/contact", label: "Contact" },
+    { to: "/tours", label: "Day tours", desktop: true },
+    { to: "/destinations", label: "Destinations", desktop: true },
+    { to: "/tours/custom", label: "Build your tour", desktop: true },
+    { to: "/about", label: "About", desktop: true },
+    { to: "/reviews", label: "Reviews", desktop: true },
+    { to: "/faq", label: "FAQ", desktop: true },
+    { to: "/contact", label: "Contact", desktop: true },
+    { to: "/amsterdam-guide", label: "Amsterdam guide", desktop: false },
+    { to: "/booking/manage", label: "Manage booking", desktop: false },
   ] as const;
 
   return (
@@ -64,18 +65,18 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
           <BrandLogo
             showTagline
             className="pointer-events-none"
-            wordmarkClassName="text-[22px] md:text-[26px] text-ink group-hover:text-gold transition-colors"
+            wordmarkClassName="text-[19px] md:text-[21px] font-semibold text-ink group-hover:text-gold transition-colors"
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-8">
-          {links.map((l, i) => (
+        <nav className="hidden xl:flex items-center gap-7">
+          {links.filter((l) => l.desktop).map((l, i) => (
             <Link
               key={`${l.label}-${i}`}
               to={l.to}
-              className="link-underline text-[13px] font-semibold uppercase tracking-wider text-ink hover:text-gold"
+              className="link-underline whitespace-nowrap text-[14px] font-medium text-ink hover:text-gold"
               activeProps={{ className: "text-gold" }}
-              activeOptions={{ exact: l.to === "/" }}
+              activeOptions={{ exact: l.to === "/tours" }}
             >
               {l.label}
             </Link>
@@ -84,16 +85,16 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
 
         <div className="flex items-center gap-2">
           <Link
-            to="/contact"
-            className="hidden md:inline-flex items-center px-5 lg:px-6 py-2.5 lg:py-3 rounded-full bg-gold text-white text-[11px] lg:text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(215,25,32,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(10,10,10,0.35)] transition-all"
+            to="/tours"
+            className="hidden md:inline-flex items-center h-11 px-5 rounded-md bg-ink text-white text-[14px] font-semibold whitespace-nowrap hover:bg-gold transition-colors"
           >
-            Inquiry
+            Book a tour
           </Link>
           <button
             onClick={() => setMobileOpen((s) => !s)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden p-2 rounded-md text-ink hover:text-gold transition-colors"
+            className="xl:hidden p-2 rounded-md text-ink hover:text-gold transition-colors"
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {mobileOpen ? (
@@ -112,14 +113,14 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-border shadow-lg max-h-[calc(100vh-68px)] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-300 ease-out">
+        <div className="xl:hidden bg-white border-t border-border shadow-lg max-h-[calc(100vh-68px)] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-300 ease-out">
           <div className="container-x py-5 flex flex-col gap-1">
             {links.map((l, i) => (
               <Link
                 key={`${l.label}-${i}`}
                 to={l.to}
                 onClick={() => setMobileOpen(false)}
-                className="py-3.5 text-[14px] font-semibold uppercase tracking-wider text-ink hover:text-gold transition-colors border-b border-border last:border-b-0"
+                className="py-3.5 text-[16px] font-medium text-ink hover:text-gold transition-colors border-b border-border last:border-b-0"
               >
                 {l.label}
               </Link>
@@ -127,14 +128,14 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-4 inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(215,25,32,0.35)]"
+              className="mt-4 inline-flex items-center justify-center h-12 px-6 rounded-md bg-ink text-white text-[15px] font-semibold"
             >
-              Send Inquiry
+              Send an inquiry
             </Link>
             <a
               href={PHONE_TEL}
               onClick={() => trackPhoneClick("nav")}
-              className="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-border text-ink text-[12px] font-semibold uppercase tracking-widest"
+              className="mt-2 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-md border border-border text-ink text-[15px] font-semibold"
             >
               <PhoneIcon /> {CONTACT_PHONE}
             </a>

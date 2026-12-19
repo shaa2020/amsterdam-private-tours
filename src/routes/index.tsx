@@ -19,7 +19,8 @@ import { useSiteBrand, mapSiteBrand, SITE_BRAND_KEY, SiteBrandProvider } from "@
 import { useReviewSummary } from "@/lib/reviews";
 import { StarRating } from "@/components/site/StarRating";
 import { priceUnitShort } from "@/lib/pricing";
-import { Calendar, Check, Clock, MapPin, Users } from "lucide-react";
+import { ArrowRight, Calendar, Check, Clock, MapPin, Users } from "lucide-react";
+import { Artwork } from "@/components/site/Artwork";
 import { getPublicSiteSettings, getPublishedBlogPosts } from "@/lib/cms.functions";
 import { SITE_URL, BRAND_NAME, GROUP_MAX_GUESTS } from "@/config/site";
 
@@ -124,6 +125,72 @@ function Hero() {
   const { fromPrice } = Route.useLoaderData();
   const { data: reviewSummary } = useReviewSummary();
 
+  const facts = [
+    { k: "From", v: fromPrice ? `€${fromPrice} / group` : "Group price" },
+    { k: "Group size", v: `1–${GROUP_MAX_GUESTS} guests` },
+    { k: "Pickup", v: "Hotel included" },
+    { k: "Cancellation", v: "Free up to 24h" },
+  ];
+
+  // No hero photo uploaded yet: a light hero with the drawn panorama.
+  if (settingsReady && usableSlides.length === 0) {
+    return (
+      <section className="relative overflow-hidden bg-white pt-[120px] md:pt-[132px]">
+        <div className="container-x grid lg:grid-cols-[1fr_1.12fr] gap-10 lg:gap-14 items-center pb-14 md:pb-20">
+          <div className="max-w-xl">
+            <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:80ms]">
+              <span className="h-2 w-2 rounded-full bg-gold" />
+              Private day tours from Amsterdam
+            </p>
+            <h1 className="mt-5 font-display text-ink font-semibold leading-[1.02] tracking-[-0.025em] text-[42px] sm:text-[56px] lg:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:180ms]">
+              See the Netherlands with your own <span className="text-gold">driver.</span>
+            </h1>
+            <p className="mt-6 text-body text-[17px] md:text-[18px] leading-relaxed animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:300ms]">
+              Windmills, fishing villages, tulip fields and old Dutch towns. We pick you up at your
+              hotel and drive at your pace. One price for your group of up to {GROUP_MAX_GUESTS}.
+            </p>
+            <div className="mt-9 flex flex-col sm:flex-row gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:420ms]">
+              <Link
+                to="/tours"
+                onClick={() => trackBookingCtaClick("home_hero")}
+                className="group inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md bg-ink text-white text-[15px] font-semibold hover:bg-gold transition-colors"
+              >
+                View day tours
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+              <WhatsappInline
+                location="home_hero"
+                message={`Hi ${BRAND_NAME}! I'd like to ask about a private day tour.`}
+                className="inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md border border-ink/15 text-ink text-[15px] font-semibold hover:border-ink transition-colors"
+              >
+                Ask on WhatsApp
+              </WhatsappInline>
+            </div>
+            <dl className="mt-11 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-ink/10 pt-6 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:540ms]">
+              {facts.map((f) => (
+                <div key={f.k}>
+                  <dt className="text-[12px] text-body">{f.k}</dt>
+                  <dd className="mt-1 text-[15px] text-ink font-semibold">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="relative animate-[hero-art_1.4s_var(--ease-out-expo)_both] [animation-delay:150ms]">
+            <div className="relative aspect-[4/3.4] lg:aspect-[1200/1000] overflow-hidden rounded-2xl bg-cloud">
+              <Artwork scene="hero" label="A red car driving along a dike past canal houses and windmills" className="absolute inset-0 h-full w-full" />
+            </div>
+            <div className="absolute -bottom-5 left-5 md:left-8 rounded-lg bg-white px-5 py-4 shadow-[0_18px_40px_-18px_rgba(10,10,10,0.35)] border border-ink/5">
+              <p className="text-[12px] text-body">Your car, your driver</p>
+              <p className="mt-0.5 font-display text-[17px] font-semibold text-ink">
+                Up to {GROUP_MAX_GUESTS} guests · one price
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative min-h-[600px] md:h-[720px] overflow-hidden bg-ink">
       {settingsReady && <HeroSlideshow slides={usableSlides} activeIndex={activeSlide} />}
@@ -161,12 +228,7 @@ function Hero() {
           </div>
 
           <dl className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 max-w-2xl border-t border-white/20 pt-6 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
-            {[
-              { k: "From", v: fromPrice ? `€${fromPrice} / group` : "Group price" },
-              { k: "Group size", v: `1–${GROUP_MAX_GUESTS} guests` },
-              { k: "Pickup", v: "Hotel included" },
-              { k: "Cancellation", v: "Free up to 24h" },
-            ].map((f) => (
+            {facts.map((f) => (
               <div key={f.k}>
                 <dt className="text-[11px] uppercase tracking-wider text-white/55">{f.k}</dt>
                 <dd className="mt-1 text-[15px] text-white font-medium">{f.v}</dd>
@@ -329,7 +391,7 @@ function GroupPrice() {
     <section className="bg-ink text-white">
       <div className="container-x py-16 md:py-20 grid lg:grid-cols-2 gap-12 items-center">
         <div>
-          <h2 className="font-display text-[28px] md:text-[36px] font-semibold leading-tight tracking-tight">
+          <h2 className="font-display text-[28px] md:text-[36px] font-semibold leading-tight tracking-tight text-white">
             One price for the whole car.
           </h2>
           <p className="mt-4 text-white/75 text-[16px] leading-relaxed max-w-lg">
@@ -399,26 +461,29 @@ function Destinations() {
         intro="All within an easy drive of Amsterdam. Combine two places in one day, or ask us for a route of your own."
         link={{ to: "/destinations", label: "All destinations" }}
       />
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10">
         {places.map((p) => {
           const tour = find(p.key);
           const inner = (
             <>
-              <MediaImage
-                src={tour?.image ?? null}
-                alt={p.name}
-                wrapperClassName="w-full h-full"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4 md:p-5 text-white">
-                <h3 className="font-display text-[17px] md:text-[20px] font-semibold">{p.name}</h3>
-                <p className="mt-0.5 text-[12px] md:text-[13px] text-white/80">{p.note}</p>
-              </div>
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-cloud">
+                <MediaImage
+                  src={tour?.image ?? null}
+                  alt={p.name}
+                  wrapperClassName="w-full h-full"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+              </span>
+              <span className="mt-3 flex items-baseline justify-between gap-3">
+                <span className="font-display text-[16px] md:text-[19px] font-semibold text-ink group-hover:text-gold transition-colors">
+                  {p.name}
+                </span>
+                <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 text-ink/40 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-gold" />
+              </span>
+              <span className="mt-0.5 block text-[13px] text-body">{p.note}</span>
             </>
           );
-          const cls =
-            "group relative block aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-lg bg-cloud";
+          const cls = "group block";
           return tour ? (
             <Link key={p.key} to="/tours/$slug" params={{ slug: tour.slug }} className={cls}>
               {inner}
@@ -519,6 +584,7 @@ function HowItWorks() {
 function Journal() {
   const { blogPosts } = Route.useLoaderData();
   const posts = blogPosts.slice(0, 2);
+  if (posts.length === 0) return <ClosingCta />;
   return (
     <section className="container-x py-16 md:py-24">
       <SectionHead
@@ -556,6 +622,42 @@ function Journal() {
         ))}
         <div className={posts.length ? "" : "md:col-span-3 max-w-xl"}>
           <SignupCard />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ClosingCta() {
+  return (
+    <section className="container-x py-16 md:py-24">
+      <div className="relative overflow-hidden rounded-2xl bg-ink text-white grid lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative z-10 p-8 sm:p-12 lg:p-16">
+          <h2 className="font-display text-[30px] md:text-[42px] font-semibold leading-[1.08] tracking-tight text-white">
+            Your day, your route.
+          </h2>
+          <p className="mt-4 max-w-md text-white/70 text-[16px] leading-relaxed">
+            Tell us what you would like to see and how much time you have. We reply within a few
+            hours with a route and one price for your group.
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <Link
+              to="/tours"
+              onClick={() => trackBookingCtaClick("home_closing")}
+              className="inline-flex items-center justify-center h-12 px-7 rounded-md bg-gold text-white text-[15px] font-semibold hover:bg-white hover:text-ink transition-colors"
+            >
+              Book a day tour
+            </Link>
+            <Link
+              to="/tours/custom"
+              className="inline-flex items-center justify-center h-12 px-7 rounded-md border border-white/25 text-white text-[15px] font-semibold hover:border-white transition-colors"
+            >
+              Build your own tour
+            </Link>
+          </div>
+        </div>
+        <div className="relative min-h-[240px] lg:min-h-0" data-no-reveal>
+          <Artwork scene="kinderdijk" className="absolute inset-0 h-full w-full" />
         </div>
       </div>
     </section>

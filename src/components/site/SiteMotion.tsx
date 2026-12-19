@@ -75,7 +75,9 @@ export function SiteMotion({ children }: { children: React.ReactNode }) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
+          // Reveal what scrolls into view, and anything the visitor jumped
+          // past (anchor links, End key, fast flicks), so nothing stays hidden.
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
           const t = entry.target as HTMLElement;
           t.classList.add("motion-in");
           io.unobserve(t);
