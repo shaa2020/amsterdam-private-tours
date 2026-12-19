@@ -18,13 +18,14 @@ export async function assertAdmin(context: { supabase: any; userId: string }) {
 export async function loadBrand(admin: any) {
   const { data } = await admin
     .from("site_settings")
-    .select("brand_name,contact_email,contact_phone,address_line1,address_line2,google_review_url")
+    .select("brand_name,contact_email,contact_phone,whatsapp_phone,address_line1,address_line2,google_review_url")
     .eq("id", true)
     .maybeSingle();
   return {
     brandName: data?.brand_name || `${BRAND_NAME}`,
     contactEmail: data?.contact_email || null,
     contactPhone: data?.contact_phone || null,
+    whatsappPhone: data?.whatsapp_phone || null,
     addressLine: [data?.address_line1, data?.address_line2].filter(Boolean).join(", ") || null,
     reviewUrl: data?.google_review_url || `${SITE_URL}/reviews`,
   };
@@ -144,6 +145,7 @@ export async function sendBookingEmail(
     contactEmail: resolved.brand.contactEmail,
     contactPhone: resolved.brand.contactPhone,
     addressLine: resolved.brand.addressLine,
+    whatsappPhone: resolved.brand.whatsappPhone,
   });
 
   await logEvent(

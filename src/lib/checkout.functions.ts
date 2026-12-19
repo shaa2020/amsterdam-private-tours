@@ -265,6 +265,21 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       });
     }
 
+    // Tell the guest we have their request. Never let an email problem block the booking.
+    if (!payments.available) {
+      try {
+        const { sendBookingEmail, BOOKING_SELECT } = await import("./bookings-admin.server");
+        const { data: full } = await supabaseAdmin
+          .from("bookings")
+          .select(BOOKING_SELECT)
+          .eq("id", booking.id)
+          .single();
+        if (full) await sendBookingEmail(supabaseAdmin, full as never, "booking_received");
+      } catch (err) {
+        console.error("Booking received email failed:", err);
+      }
+    }
+
     if (discountCodeId && discountCode) {
       await recordRedemption(supabaseAdmin as never, {
         code_id: discountCodeId,

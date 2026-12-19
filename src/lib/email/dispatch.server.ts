@@ -4,7 +4,16 @@ import BookingNotice from "@/lib/email-templates/booking-notice";
 import { fromHeader, REPLY_TO } from "./mailboxes";
 import { getOrCreateUnsubscribeToken } from "./unsubscribe-token.server";
 
-import { EMAIL_SENDER_DOMAIN, SITE_URL, BRAND_NAME } from "@/config/site";
+import {
+  EMAIL_SENDER_DOMAIN,
+  SITE_URL,
+  BRAND_NAME,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  WHATSAPP_PHONE,
+  LEGAL_LINE,
+  GROUP_MAX_GUESTS,
+} from "@/config/site";
 const SITE_NAME = `${BRAND_NAME}`;
 const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN;
 
@@ -26,10 +35,33 @@ export type BookingRecord = {
   status: string;
   payment_status: string | null;
   notes: string | null;
+  booking_reference?: string | null;
+  pickup_place_name?: string | null;
+  pickup_address?: string | null;
+  meetup_point_name?: string | null;
+  meetup_point_address?: string | null;
 };
 
-export function bookingRef(id: string) {
-  return id.slice(0, 8).toUpperCase();
+/** Placeholder values from site config ("+31 20 000 0000", "KvK 00000000") never go into emails. */
+const isPlaceholder = (v?: string | null) => !v || /0{4,}/.test(v.replace(/\D/g, ""));
+
+/** Label above the heading of each email, keyed by template / label. */
+const EYEBROWS: Record<string, string> = {
+  booking_received: "Request received",
+  booking_confirmation: "Booking confirmed",
+  payment_request: "Payment",
+  tour_reminder: "See you tomorrow",
+  booking_updated: "Booking updated",
+  booking_cancelled: "Booking cancelled",
+  refund_issued: "Refund issued",
+  invoice: "Invoice",
+  review_request: "Thank you",
+  custom_message: "Message from our team",
+  owner_alert: "New activity",
+};
+
+export function bookingRef(id: string, reference?: string | null) {
+  return (reference || id.slice(0, 8)).toUpperCase();
 }
 
 function money(cents: number | null | undefined) {
@@ -38,30 +70,34 @@ function money(cents: number | null | undefined) {
 }
 
 export function bookingRows(b: BookingRecord): EmailRow[] {
-  const rows: EmailRow[] = [{ label: "Booking reference", value: bookingRef(b.id) }];
+  const rows: EmailRow[] = [{ label: "Booking reference", value: bookingRef(b.id, b.booking_reference) }];
   if (b.tour_title) rows.push({ label: "Tour", value: b.tour_title });
+  if (b.customer_name) rows.push({ label: "Lead guest", value: b.customer_name });
   if (b.travel_date) {
     const d = new Date(b.travel_date);
     rows.push({
       label: "Date",
-      value:
-        d.toLocaleDateString("en-GB", {
-          weekday: "long",
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        }) + (b.travel_time ? ` · ${b.travel_time}` : ""),
+      value: d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
     });
   }
+  if (b.travel_time) rows.push({ label: "Pickup time", value: b.travel_time.slice(0, 5) });
   if (b.option_duration_label) rows.push({ label: "Duration", value: b.option_duration_label });
-  rows.push({ label: "Guests", value: String(b.guests) });
+  const pickup = [b.pickup_place_name || b.meetup_point_name, b.pickup_address || b.meetup_point_address]
+    .filter(Boolean)
+    .join(", ");
+  if (pickup) rows.push({ label: "Pickup", value: pickup });
+  rows.push({
+    label: "Guests",
+    value: `${b.guests} · private ${b.guests <= 4 ? "car" : "van"}`,
+  });
   const totalCents =
     b.amount_total != null
       ? b.amount_total
       : b.total_estimate != null
         ? b.total_estimate * 100
         : null;
-  if (totalCents != null) rows.push({ label: "Total", value: money(totalCents) });
+  if (totalCents != null)
+    rows.push({ label: `Total (whole group, up to ${GROUP_MAX_GUESTS})`, value: money(totalCents) });
   if (b.refund_cents) rows.push({ label: "Refunded", value: money(b.refund_cents) });
   return rows;
 }
@@ -80,8 +116,8 @@ export function bookingVars(b: BookingRecord, extra: Record<string, string> = {}
   return {
     customer_name: (b.customer_name || "there").split(" ")[0],
     full_name: b.customer_name || "",
-    booking_ref: bookingRef(b.id),
-    tour: b.tour_title || "your Amsterdam tour",
+    booking_ref: bookingRef(b.id, b.booking_reference),
+    tour: b.tour_title || "your day tour",
     date: b.travel_date
       ? new Date(b.travel_date).toLocaleDateString("en-GB", {
           day: "2-digit",
@@ -124,6 +160,9 @@ export async function sendBrandedEmail(
     contactEmail?: string | null;
     contactPhone?: string | null;
     addressLine?: string | null;
+    whatsappPhone?: string | null;
+    /** Reply-To header; owner alerts use the customer's address. */
+    replyTo?: string | null;
   },
 ) {
   const to = input.to.trim().toLowerCase();
@@ -156,7 +195,14 @@ export async function sendBrandedEmail(
     return { sent: false, reason: "email_suppressed" as const };
   }
 
+  const label = input.label || "booking-notice";
+  const phone = !isPlaceholder(input.contactPhone) ? input.contactPhone : !isPlaceholder(CONTACT_PHONE) ? CONTACT_PHONE : null;
+  const wa = !isPlaceholder(input.whatsappPhone) ? input.whatsappPhone : !isPlaceholder(WHATSAPP_PHONE) ? WHATSAPP_PHONE : null;
   const element = React.createElement(BookingNotice, {
+    audience: label === "owner_alert" ? "team" : "guest",
+    eyebrow: EYEBROWS[label],
+    whatsappUrl: wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : undefined,
+    legalLine: isPlaceholder(LEGAL_LINE) ? undefined : LEGAL_LINE,
     brandName: input.brandName || SITE_NAME,
     heading: input.heading,
     intro: input.intro,
@@ -165,8 +211,8 @@ export async function sendBrandedEmail(
     ctaUrl: input.ctaUrl ?? null,
     rows: input.rows || [],
     previewText: input.subject,
-    contactEmail: input.contactEmail || undefined,
-    contactPhone: input.contactPhone || undefined,
+    contactEmail: input.contactEmail || CONTACT_EMAIL,
+    contactPhone: phone || undefined,
     addressLine: input.addressLine || undefined,
   });
   const html = await render(element);
@@ -185,7 +231,7 @@ export async function sendBrandedEmail(
       message_id: messageId,
       to,
       from: fromHeader(input.brandName || SITE_NAME, input.label || "booking-notice"),
-      reply_to: REPLY_TO,
+      reply_to: input.replyTo || REPLY_TO,
       sender_domain: SENDER_DOMAIN,
       subject: input.subject,
       html,
