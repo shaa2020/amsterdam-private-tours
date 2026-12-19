@@ -43,6 +43,6 @@ export const runSiteCheckNow = createServerFn({ method: "POST" })
     await assertRole(context, "staff");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runSiteChecks } = await import("./site-status.server");
-    await runSiteChecks(supabaseAdmin as never);
+    await runSiteChecks(supabaseAdmin as never, { fresh: true });
     return { ok: true };
   });

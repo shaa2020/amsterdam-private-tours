@@ -61,7 +61,7 @@ export function SiteStatus() {
                 <div className="min-w-0 text-xs">
                   <p className="font-semibold truncate">{new URL(s.url).host}</p>
                   <p className="text-muted-foreground">
-                    {!l ? "Not checked yet" : l.ok ? `Online · ${l.response_ms} ms` : `Offline · ${l.error ?? "no response"}`}
+                    {!l ? "Not checked yet" : l.ok ? `Online${l.response_ms != null ? ` · ${l.response_ms} ms` : ""}` : `Offline · ${l.error ?? "no response"}`}
                     {l && ` · ${ago(l.checked_at)}`}
                   </p>
                   {s.uptime24h != null && (
@@ -75,7 +75,7 @@ export function SiteStatus() {
           })}
         </ul>
       )}
-      <p className="mt-2 text-[11px] text-muted-foreground">Checked every 5 minutes. You get a phone notification if the site goes down and when it's back.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">Checked every 15 minutes from outside Cloudflare. You get a phone notification if the site goes down and when it's back.</p>
     </section>
   );
 }
