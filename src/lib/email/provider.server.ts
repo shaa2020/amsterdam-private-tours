@@ -102,7 +102,8 @@ export async function sendEmail(mail: OutgoingEmail): Promise<void> {
         subject: mail.subject,
         htmlContent: mail.html,
         textContent: mail.text || undefined,
-        headers,
+        // Brevo rejects an empty headers object ("headers is blank").
+        headers: Object.keys(headers).length ? headers : undefined,
       }),
     });
     if (!res.ok) await fail(res);
