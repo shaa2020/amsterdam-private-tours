@@ -24,7 +24,7 @@ export function SiteStatus() {
   const anyDown = sites.some((s) => s.latest && !s.latest.ok);
 
   return (
-    <section className="mb-6 rounded-xl border border-border bg-card p-4">
+    <section className="rounded-2xl border border-black/[0.06] bg-white p-5">
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" strokeWidth={2} />
@@ -46,7 +46,7 @@ export function SiteStatus() {
       {q.isLoading ? (
         <p className="text-xs text-muted-foreground">Loading…</p>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2">
           {sites.map((s) => {
             const l = s.latest;
             return (

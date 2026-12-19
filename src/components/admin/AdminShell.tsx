@@ -39,10 +39,12 @@ import {
   History,
   Globe,
   RotateCcw,
+  MessagesSquare,
+  Send,
 } from "lucide-react";
+import { Wordmark } from "@/components/site/BrandLogo";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
 import { InstallAppButton } from "@/components/admin/InstallAppButton";
-import { BRAND_TAGLINE } from "@/config/site";
 
 
 type NavItem = {
@@ -58,78 +60,75 @@ type NavGroup = { title: string; items: NavItem[] };
 const GROUPS: NavGroup[] = [
   {
     title: "Overview",
-    items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, desc: "Revenue and activity", perm: "dashboard.view" }],
+    items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, desc: "Today at a glance", perm: "dashboard.view" }],
   },
   {
-    title: "Operations",
+    title: "Bookings",
     items: [
-      { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, desc: "Requests and schedule", perm: "bookings.view" },
+      { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, desc: "Calendar and requests", perm: "bookings.view" },
+      { to: "/admin/ops", label: "Day sheet & fleet", icon: Gauge, desc: "Drivers, cars, today's plan", perm: "ops.view" },
       { to: "/admin/abandoned", label: "Unfinished bookings", icon: RotateCcw, desc: "Guests who left before paying", perm: "bookings.view" },
-      { to: "/admin/ops", label: "Day sheet & fleet", icon: Gauge, desc: "Today, guides, vehicles", perm: "ops.view" },
-      { to: "/admin/meetup-points", label: "Meeting points", icon: MapPin, desc: "Where guests meet their driver", perm: "ops.view" },
-    ],
-  },
-  {
-    title: "Finance",
-    items: [
-      { to: "/admin/orders", label: "Orders", icon: CreditCard, desc: "Payments and refunds", perm: "orders.view" },
-      { to: "/admin/reconciliation", label: "Reconciliation", icon: Scale, desc: "Money checked against PayPal", perm: "orders.view" },
-      { to: "/admin/commission", label: "Commission", icon: Percent, desc: "My cut and guide balances", perm: "payments.manage" },
+      { to: "/admin/meetup-points", label: "Pickup points", icon: MapPin, desc: "Where guests meet their driver", perm: "ops.view" },
     ],
   },
   {
     title: "Inbox",
     items: [
-      { to: "/admin/messages", label: "Messages", icon: MessageSquare, desc: "Contact inbox", perm: "messages.view" },
-      { to: "/admin/leads", label: "Leads & chats", icon: MessageSquare, desc: "WhatsApp and AI enquiries", perm: "bookings.view" },
+      { to: "/admin/messages", label: "Messages", icon: MessageSquare, desc: "Contact form inbox", perm: "messages.view" },
+      { to: "/admin/leads", label: "Leads & chats", icon: MessagesSquare, desc: "WhatsApp and website chats", perm: "bookings.view" },
+      { to: "/admin/guest-messages", label: "Quick replies", icon: Send, desc: "One-tap WhatsApp texts", perm: "emails.manage" },
       { to: "/admin/emails", label: "Emails", icon: Mail, desc: "Templates and send log", perm: "emails.manage" },
-      { to: "/admin/guest-messages", label: "Guest messages", icon: MessageSquare, desc: "One-tap WhatsApp texts", perm: "emails.manage" },
     ],
   },
   {
-    title: "Catalogue",
+    title: "Tours & prices",
     items: [
-      { to: "/admin/tours", label: "Tours", icon: Map, desc: "Catalogue and pricing", perm: "tours.manage" },
-      { to: "/admin/custom-builder", label: "Custom builder", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
-      { to: "/admin/discounts", label: "Discounts", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
+      { to: "/admin/tours", label: "Tours", icon: Map, desc: "Tours, durations, group prices", perm: "tours.manage" },
+      { to: "/admin/custom-builder", label: "Custom tours", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
+      { to: "/admin/discounts", label: "Discount codes", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
       { to: "/admin/promotions", label: "Promotions", icon: Megaphone, desc: "Banners and campaigns", perm: "settings.manage" },
     ],
   },
   {
-    title: "Content",
+    title: "Website",
     items: [
-      { to: "/admin/blog", label: "Journal", icon: BookOpen, desc: "Stories and news", perm: "content.manage" },
-      { to: "/admin/ai-writer", label: "AI Writer", icon: Sparkles, desc: "Draft articles with AI", perm: "content.manage" },
-      { to: "/admin/guide", label: "Travel guide", icon: Compass, desc: "SEO guide hub", perm: "content.manage" },
-      { to: "/admin/destinations", label: "Destinations", icon: MapPin, desc: "Area pages for Google", perm: "content.manage" },
       { to: "/admin/reviews", label: "Reviews", icon: Star, desc: "Approve guest reviews", perm: "reviews.manage" },
       { to: "/admin/faqs", label: "FAQs", icon: HelpCircle, desc: "Questions and answers", perm: "faqs.manage" },
+      { to: "/admin/destinations", label: "Destinations", icon: Compass, desc: "Place pages for Google", perm: "content.manage" },
+      { to: "/admin/blog", label: "Journal", icon: BookOpen, desc: "Stories and news", perm: "content.manage" },
+      { to: "/admin/guide", label: "Travel guide", icon: Globe, desc: "Guide articles", perm: "content.manage" },
+      { to: "/admin/ai-writer", label: "AI writer", icon: Sparkles, desc: "Draft articles with AI", perm: "content.manage" },
     ],
   },
   {
-    title: "Growth",
+    title: "Money",
     items: [
-      { to: "/admin/web-intel", label: "Web Intelligence", icon: Globe, desc: "Find partners and research (free tier)", perm: "marketing.manage" },
+      { to: "/admin/orders", label: "Payments", icon: CreditCard, desc: "Payments and refunds", perm: "orders.view" },
+      { to: "/admin/reconciliation", label: "Cash & payouts", icon: Scale, desc: "Check money received", perm: "orders.view" },
+      { to: "/admin/commission", label: "Driver balances", icon: Percent, desc: "Commission and guide balances", perm: "payments.manage" },
     ],
   },
   {
-    title: "System",
+    title: "Settings",
     items: [
-      { to: "/admin/settings", label: "Settings", icon: Settings, desc: "Brand, booking, payments", perm: "settings.manage" },
+      { to: "/admin/settings", label: "Settings", icon: Settings, desc: "Brand, contact, booking, payments", perm: "settings.manage" },
       { to: "/admin/team", label: "Team", icon: Users, desc: "Members and roles", perm: "team.manage" },
       { to: "/admin/api", label: "API keys", icon: KeyRound, desc: "WhatsApp, n8n, AI agents", perm: "api.manage" },
       { to: "/admin/audit-log", label: "Activity log", icon: History, desc: "Who changed what", perm: "settings.manage" },
+      { to: "/admin/web-intel", label: "Partner research", icon: Search, desc: "Find hotels and partners", perm: "marketing.manage" },
     ],
   },
 ];
 
+/** Menu groups shown open until the user folds them. */
+const DEFAULT_OPEN = ["Overview", "Bookings", "Inbox", "Tours & prices"];
 
 /** Bottom tab bar targets on mobile. */
 const PRIMARY: NavItem[] = [
   { to: "/admin/ops/today", label: "Today", icon: Gauge, perm: "ops.view" },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, perm: "bookings.view" },
-  { to: "/admin/reconciliation", label: "Settle cash", icon: Scale, perm: "orders.view" },
   { to: "/admin/messages", label: "Inbox", icon: MessageSquare, perm: "messages.view" },
+  { to: "/admin/tours", label: "Tours", icon: Map, perm: "tours.manage" },
 ];
 
 function isActiveRoute(to: string, pathname: string) {
@@ -191,6 +190,12 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
     }
   }, [loading, user, isAdmin, navigate, location.pathname]);
 
+  // Dialogs render outside this tree, so the admin colour theme goes on <body> too.
+  useEffect(() => {
+    document.body.classList.add("admin-theme");
+    return () => document.body.classList.remove("admin-theme");
+  }, []);
+
   useEffect(() => {
     setMoreOpen(false);
     setDrawerOpen(false);
@@ -229,22 +234,21 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
   const SidebarBody = (
     <>
-      <div className="px-4 py-5 flex items-center gap-3">
-        <img
-          src={logoUrl ?? ""}
-          alt=""
-          className="h-10 w-10 rounded-xl object-contain bg-muted/60 p-1 shrink-0"
-        />
-        <div className="min-w-0">
-          <p className="font-display text-lg font-bold leading-none truncate">{brandName}</p>
-          <p className="text-[11px] text-muted-foreground truncate">{BRAND_TAGLINE}</p>
-        </div>
+      <div className="px-6 pt-6 pb-5">
+        <Link to="/admin" className="inline-flex flex-col gap-2">
+          {logoUrl ? (
+            <img src={logoUrl} alt={brandName} className="h-9 w-auto max-w-[180px] object-contain brightness-0 invert" />
+          ) : (
+            <Wordmark name={brandName} className="text-[30px] text-white" />
+          )}
+          <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/40">Admin</span>
+        </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 pb-4 space-y-2">
+      <nav className="admin-nav flex-1 overflow-y-auto px-3 pb-4 space-y-4">
         {groups.map((group) => {
           const hasActive = group.items.some((n) => isActiveRoute(n.to, location.pathname));
-          const open = groupOverride[group.title] ?? (hasActive || group.title === "Overview");
+          const open = groupOverride[group.title] ?? (hasActive || DEFAULT_OPEN.includes(group.title));
           const groupBadge = group.items.reduce((s, n) => s + badgeFor(n.to), 0);
           const single = group.items.length === 1;
           return (
@@ -254,7 +258,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                   onClick={() =>
                     setGroupOverride((prev) => ({ ...prev, [group.title]: !open }))
                   }
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70 hover:text-foreground"
+                  className="w-full flex items-center gap-2 px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35 hover:text-white/70 transition-colors"
                 >
                   <span>{group.title}</span>
                   {!open && groupBadge > 0 && <Badge n={groupBadge} small />}
@@ -264,7 +268,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                 </button>
               )}
               {(open || single) && (
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {group.items.map((n) => {
                     const active = isActiveRoute(n.to, location.pathname);
                     const Icon = n.icon;
@@ -272,13 +276,14 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                       <Link
                         key={n.to}
                         to={n.to}
-                        className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                        className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] transition-all duration-200 ${
                           active
-                            ? "bg-emerald-600 text-white font-semibold shadow-[0_6px_16px_rgba(5,150,105,0.35)]"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                            ? "bg-white/[0.09] text-white font-semibold"
+                            : "text-white/60 hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
-                        <Icon className="w-[18px] h-[18px] shrink-0" />
+                        {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-primary" />}
+                        <Icon className={`w-[17px] h-[17px] shrink-0 transition-colors ${active ? "text-primary" : "text-white/45 group-hover:text-white/80"}`} />
                         <span className="truncate">{n.label}</span>
                         <span className="ml-auto shrink-0">
                           <Badge n={badgeFor(n.to)} small />
@@ -297,36 +302,35 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
       <div className="p-3 space-y-3">
         {livePromotions.length > 0 && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2">
+          <div className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2">
             <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
               <Megaphone className="w-3 h-3" /> {livePromotions.length} promo live
             </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground line-clamp-2">{livePromotions[0].headline}</p>
+            <p className="mt-0.5 text-[11px] text-white/60 line-clamp-2">{livePromotions[0].headline}</p>
           </div>
         )}
-        <div className="rounded-2xl border border-border bg-muted/40 p-3">
-          <div className="flex items-center gap-2.5 mb-3">
-            <img src={logoUrl ?? ""} alt="" className="h-9 w-9 rounded-xl object-contain bg-card p-1" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{brandName}</p>
-              <p className="text-[11px] text-muted-foreground truncate">Your City, Your Story.</p>
-            </div>
-          </div>
-          <Link
-            to="/"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
-            View Website <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-3 rounded-xl border border-white/10 px-3 py-3 text-white/80 hover:border-white/25 hover:text-white transition-colors"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-white">
+            <ExternalLink className="w-4 h-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold leading-tight">View website</span>
+            <span className="block text-[11px] text-white/40 truncate">Opens in a new tab</span>
+          </span>
+        </a>
       </div>
     </>
   );
 
   return (
-    <div className="min-h-[100dvh] bg-muted/40 text-foreground md:flex">
+    <div className="admin-theme min-h-[100dvh] bg-[#f6f6f5] text-foreground md:flex">
       {/* ============= Desktop sidebar ============= */}
-      <aside className="hidden md:flex w-[250px] lg:w-[264px] shrink-0 flex-col border-r border-border bg-card sticky top-0 h-[100dvh]">
+      <aside className="hidden md:flex w-[248px] lg:w-[260px] shrink-0 flex-col bg-ink text-white sticky top-0 h-[100dvh]">
         {SidebarBody}
       </aside>
 
@@ -338,10 +342,10 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-[82%] max-w-[300px] bg-card border-r border-border flex flex-col">
+          <div className="absolute inset-y-0 left-0 w-[82%] max-w-[300px] bg-ink text-white flex flex-col animate-in slide-in-from-left duration-200">
             <button
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-2 top-3 w-9 h-9 grid place-items-center rounded-full hover:bg-accent"
+              className="absolute right-3 top-5 w-9 h-9 grid place-items-center rounded-full text-white/70 hover:bg-white/10"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -354,7 +358,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
       <div className="flex-1 min-w-0 flex flex-col">
         {/* ============= Top bar (all sizes) ============= */}
         <header
-          className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur"
+          className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <div className="h-16 px-3 sm:px-5 flex items-center gap-2 sm:gap-3">
@@ -365,9 +369,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="hidden md:grid w-10 h-10 shrink-0 place-items-center rounded-xl text-muted-foreground">
-              <Menu className="w-5 h-5" />
-            </span>
+            <h1 className="hidden lg:block shrink-0 font-display text-[15px] font-semibold mr-2">{currentLabel}</h1>
 
             {/* Search */}
             <div className="relative flex-1 min-w-0 max-w-xl">
@@ -376,7 +378,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search sections, bookings, tours…"
-                className="w-full h-10 rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary/60"
+                className="w-full h-10 rounded-full border border-transparent bg-[#f1f1f0] pl-9 pr-3 text-sm outline-none transition-colors focus:bg-white focus:border-ink/20"
               />
               {results.length > 0 && (
                 <div className="absolute left-0 right-0 top-12 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-40">
@@ -408,7 +410,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                   href={waHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="hidden sm:grid w-10 h-10 place-items-center rounded-xl text-emerald-600 hover:bg-accent"
+                  className="hidden sm:grid w-10 h-10 place-items-center rounded-full text-foreground/70 hover:bg-accent"
                   aria-label="WhatsApp"
                 >
                   <MessageSquare className="w-5 h-5" />
@@ -583,7 +585,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                 key={n.to}
                 to={n.to}
                 className={`relative flex flex-col items-center justify-center gap-0.5 active:scale-95 transition ${
-                  active ? "text-emerald-600" : "text-muted-foreground"
+                  active ? "text-ink" : "text-muted-foreground"
                 }`}
               >
                 <div className="relative">
@@ -656,7 +658,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                           key={n.to}
                           to={n.to}
                           className={`rounded-xl border p-3 active:scale-[0.98] transition ${
-                            active ? "border-emerald-600 bg-emerald-600 text-white" : "border-border bg-background"
+                            active ? "border-ink bg-ink text-white" : "border-border bg-background"
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
@@ -664,7 +666,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                             <Badge n={b} small />
                           </div>
                           <p className="text-sm font-semibold leading-tight">{n.label}</p>
-                          {n.desc && <p className="text-[11px] text-muted-foreground leading-snug">{n.desc}</p>}
+                          {n.desc && <p className={`text-[11px] leading-snug ${active ? "text-white/60" : "text-muted-foreground"}`}>{n.desc}</p>}
                         </Link>
                       );
                     })}
@@ -699,12 +701,12 @@ export function AdminPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-1.5">{eyebrow}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-2">{eyebrow}</p>
         )}
-        <h2 className="font-display text-2xl md:text-3xl font-bold leading-tight">{title}</h2>
+        <h2 className="font-display text-[26px] md:text-[32px] font-bold leading-[1.1] tracking-[-0.02em]">{title}</h2>
         {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
@@ -714,7 +716,7 @@ export function AdminPageHeader({
 
 export function AdminCard({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={`rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(30,58,95,0.04)] ${className}`}>
+    <div className={`rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${className}`}>
       {children}
     </div>
   );

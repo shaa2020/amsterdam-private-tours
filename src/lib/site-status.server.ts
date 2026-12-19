@@ -1,6 +1,8 @@
 import { SITE_DOMAIN, SITE_URL, BRAND_NAME } from "@/config/site";
 /** Website uptime checks. Server-only. */
-export const MONITORED_URLS = [`${SITE_URL}/`, `https://www.${SITE_DOMAIN}/`];
+// A free *.workers.dev / *.pages.dev address has no www version.
+const HAS_WWW = !/\.(workers|pages)\.dev$/.test(SITE_DOMAIN);
+export const MONITORED_URLS = HAS_WWW ? [`${SITE_URL}/`, `https://www.${SITE_DOMAIN}/`] : [`${SITE_URL}/`];
 
 type Admin = { from: (t: string) => any };
 

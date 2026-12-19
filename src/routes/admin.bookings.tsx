@@ -474,7 +474,7 @@ function BookingsInbox() {
       <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-            Inbox
+            Bookings
           </p>
           <h1 className="text-3xl font-display font-bold">Bookings</h1>
           <p className="text-sm text-muted-foreground mt-1">
