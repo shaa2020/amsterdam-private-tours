@@ -48,6 +48,7 @@ const isPlaceholder = (v?: string | null) => !v || /0{4,}/.test(v.replace(/\D/g,
 /** Label above the heading of each email, keyed by template / label. */
 const EYEBROWS: Record<string, string> = {
   booking_received: "Request received",
+  direct_message: "Message",
   password_reset: "Account",
   team_invite: "Team invite",
   booking_confirmation: "Booking confirmed",
@@ -165,6 +166,8 @@ export async function sendBrandedEmail(
     whatsappPhone?: string | null;
     /** Reply-To header; owner alerts use the customer's address. */
     replyTo?: string | null;
+    /** Sender mailbox on the site domain (e.g. info@…); defaults by label. */
+    fromAddress?: string | null;
   },
 ) {
   const to = input.to.trim().toLowerCase();
@@ -232,7 +235,9 @@ export async function sendBrandedEmail(
     payload: {
       message_id: messageId,
       to,
-      from: fromHeader(input.brandName || SITE_NAME, input.label || "booking-notice"),
+      from: input.fromAddress
+        ? `${input.brandName || SITE_NAME} <${input.fromAddress}>`
+        : fromHeader(input.brandName || SITE_NAME, input.label || "booking-notice"),
       reply_to: input.replyTo || REPLY_TO,
       sender_domain: SENDER_DOMAIN,
       subject: input.subject,

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ComposeEmail } from "@/components/admin/ComposeEmail";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Map, BookOpen, CalendarCheck, Mail, CreditCard, Star, Users, Megaphone, Plus, ExternalLink, ArrowRight } from "lucide-react";
@@ -97,6 +99,7 @@ function AdminDashboard() {
     },
   ].filter((c) => can(c.perm));
 
+  const [composeOpen, setComposeOpen] = useState(false);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const today = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -120,6 +123,14 @@ function AdminDashboard() {
               <Plus className="w-4 h-4" /> New booking
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => setComposeOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-black/25"
+          >
+            <Mail className="w-4 h-4" /> Write email
+          </button>
+          <ComposeEmail open={composeOpen} onOpenChange={setComposeOpen} />
           <a
             href="/"
             target="_blank"

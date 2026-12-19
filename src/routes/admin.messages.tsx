@@ -1,3 +1,4 @@
+import { ComposeEmail, type ComposeDraft } from "@/components/admin/ComposeEmail";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,21 +72,37 @@ function MessagesInbox() {
     qc.invalidateQueries({ queryKey: ["admin-count", "contact_messages"] });
   };
 
-  const mailto = (m: Message) => {
-    const subject = m.subject ? `Re: ${m.subject}` : `Re: your message to ${BRAND_NAME}`;
-    const body = `Hi ${m.name},\n\nThanks for reaching out.\n\n— ${BRAND_NAME}\n\n---\n> ${m.message.split("\n").join("\n> ")}`;
-    return `mailto:${m.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [draft, setDraft] = useState<ComposeDraft | undefined>();
+  const replyTo = (m: Message) => {
+    setDraft({
+      to: m.email,
+      subject: m.subject ? `Re: ${m.subject}` : `Re: your message to ${BRAND_NAME}`,
+      message: `Hi ${m.name},\n\nThanks for reaching out.\n\n\n\nKind regards,\n${BRAND_NAME}\n\n---\nYour message:\n${m.message}`,
+    });
+    setComposeOpen(true);
+    if (m.status === "new") void updateStatus(m.id, "read", true);
   };
 
   return (
     <AdminShell requires="messages.view">
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">Inbox</p>
-        <h1 className="text-3xl font-display font-bold">Messages</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Contact form submissions from your website.
-        </p>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">Inbox</p>
+          <h1 className="text-3xl font-display font-bold">Messages</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Contact form submissions from your website.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => { setDraft(undefined); setComposeOpen(true); }}
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          <Mail className="w-4 h-4" /> Write email
+        </button>
       </div>
+      <ComposeEmail open={composeOpen} onOpenChange={setComposeOpen} draft={draft} />
 
       <div className="flex flex-wrap gap-2 mb-6">
         {(["all", ...STATUSES] as const).map((s) => (
@@ -149,13 +166,14 @@ function MessagesInbox() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={mailto(m)}
+                <button
+                  type="button"
+                  onClick={() => replyTo(m)}
                   className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold hover:bg-primary/90"
                 >
                   <Mail className="w-4 h-4" />
                   Reply by email
-                </a>
+                </button>
                 <select
                   value={m.status}
                   onChange={(e) => updateStatus(m.id, e.target.value)}

@@ -1,3 +1,4 @@
+import { SITE_DOMAIN } from "@/config/site";
 /**
  * Sends one e-mail through whichever free provider is configured.
  *
@@ -87,7 +88,10 @@ export async function sendEmail(mail: OutgoingEmail): Promise<void> {
   const brevoKey = process.env["BREVO_API_KEY"];
   if (brevoKey) {
     // Brevo only sends from a verified sender; BREVO_SENDER overrides the From address.
-    const sender = parseFrom(process.env["BREVO_SENDER"] || mail.from);
+    // Any address on our own domain is authenticated in Brevo; otherwise use BREVO_SENDER.
+    const requested = parseFrom(mail.from);
+    const ownDomain = requested.email.toLowerCase().endsWith(`@${SITE_DOMAIN}`);
+    const sender = ownDomain ? requested : parseFrom(process.env["BREVO_SENDER"] || mail.from);
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
