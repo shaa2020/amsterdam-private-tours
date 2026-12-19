@@ -106,9 +106,9 @@ function ContactPage() {
       <Nav overlay />
 
       {/* Page header */}
-      <header className="relative pt-[120px] pb-12">
-        <div className="relative h-[280px] md:h-[320px] overflow-hidden bg-ink">
-          <div className="container-x relative h-full flex flex-col justify-center text-white">
+      <header className="relative pb-4">
+        <div className="relative min-h-[360px] md:min-h-[440px] pt-[88px] md:pt-[130px] pb-12 overflow-hidden bg-ink flex">
+          <div className="container-x relative w-full flex flex-col justify-center text-white">
             <p className="eyebrow text-gold mb-3">◆  Concierge</p>
             <h1 className="font-display font-bold text-[2rem] sm:text-5xl md:text-6xl mb-4 leading-[1.1] text-white">
               Tell us what you'd love to see.

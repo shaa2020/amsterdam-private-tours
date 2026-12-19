@@ -131,11 +131,11 @@ function PricingGuidePage() {
                 <thead className="bg-ink/5">
                   <tr>
                     <th className="p-3 font-semibold">Tour</th>
-                    <th className="p-3 font-semibold">Duration</th>
-                    <th className="p-3 font-semibold whitespace-nowrap">
-                      Price per group
+                    <th className="p-3 font-semibold hidden sm:table-cell">Duration</th>
+                    <th className="p-3 font-semibold">
+                      Per group
                     </th>
-                    <th className="p-3 font-semibold whitespace-nowrap">
+                    <th className="p-3 font-semibold">
                       Each, for 6
                     </th>
                   </tr>
@@ -153,8 +153,9 @@ function PricingGuidePage() {
                           >
                             {tour.title}
                           </Link>
+                          <span className="block sm:hidden text-[12px] text-body/70 mt-0.5">{tour.duration}</span>
                         </td>
-                        <td className="p-3 text-body/80">{tour.duration}</td>
+                        <td className="p-3 text-body/80 hidden sm:table-cell">{tour.duration}</td>
                         <td className="p-3 whitespace-nowrap">
                           {p.onSale ? (
                             <>

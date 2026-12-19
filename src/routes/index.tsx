@@ -411,9 +411,10 @@ function GroupPrice() {
 /* ============================== HOW IT WORKS ============================== */
 
 function HowItWorks() {
+  const { onlinePayments } = useSiteBrand();
   const steps = [
     { icon: Calendar, t: "Pick a tour and date" },
-    { icon: Check, t: "Pay a 20% deposit" },
+    { icon: Check, t: onlinePayments ? "Pay a 20% deposit" : "We confirm personally" },
     { icon: MapPin, t: "We pick you up" },
   ];
   return (

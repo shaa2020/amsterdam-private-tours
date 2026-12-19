@@ -18,6 +18,6 @@ export const CANCELLATION_POLICY_BULLETS: { ok: boolean; text: string }[] = [
   },
   {
     ok: true,
-    text: "Rescheduling within the 24h window is possible subject to availability — message us on WhatsApp.",
+    text: "Rescheduling within the 24h window is possible subject to availability — just message us.",
   },
 ];

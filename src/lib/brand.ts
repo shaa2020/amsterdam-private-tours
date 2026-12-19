@@ -46,7 +46,7 @@ export const DEFAULT_CUSTOM_TOUR = {
     "Pick your vehicle, destinations, and extras. Live pricing — book now or request a quote.",
 };
 
-export const DEFAULT_HOTEL_PICKUP_FEE_CENTS = 2000;
+export const DEFAULT_HOTEL_PICKUP_FEE_CENTS = 0;
 
 export const DEFAULT_OFFER_BAR = {
   enabled: false,
@@ -70,7 +70,7 @@ export const DEFAULT_EXIT_POPUP: ExitPopup = {
   enabled: false,
   headline: `Before you go — ${CITY} is better with a local driver`,
   subtext:
-    "Book direct with a local family crew. Instant confirmation, free cancellation up to 24h before your tour.",
+    "Book direct with a small local team. One price for your group, free cancellation up to 24h before your tour.",
   code: null,
   ctaLabel: "See tours",
 };
@@ -169,6 +169,8 @@ export type SiteBrand = {
   business: BusinessInfo;
   customTour: CustomTourHero;
   hotelPickupFeeCents: number;
+  /** True when visitors can pay online (a payment provider is connected). */
+  onlinePayments: boolean;
   bookingCutoffHours: number;
   offerBar: OfferBar;
   promoBanner: PromoBanner;
@@ -219,6 +221,7 @@ export function mapSiteBrand(data: any): SiteBrand {
     customTour: mapCustomTour(data),
     hotelPickupFeeCents:
       Number((data as any)?.hotel_pickup_fee_cents ?? DEFAULT_HOTEL_PICKUP_FEE_CENTS) || 0,
+    onlinePayments: (data as any)?.online_payments === true,
     bookingCutoffHours: Number.isFinite(Number((data as any)?.booking_cutoff_hours)) ? Number((data as any)?.booking_cutoff_hours) : 3,
     offerBar: mapOfferBar(data),
     promoBanner: mapPromoBanner(data),
@@ -269,6 +272,7 @@ export function useSiteBrand() {
       business: DEFAULT_BUSINESS,
       customTour: DEFAULT_CUSTOM_TOUR,
       hotelPickupFeeCents: DEFAULT_HOTEL_PICKUP_FEE_CENTS,
+      onlinePayments: false,
       bookingCutoffHours: 3,
       offerBar: DEFAULT_OFFER_BAR,
       promoBanner: DEFAULT_PROMO_BANNER,
@@ -290,6 +294,7 @@ export function useSiteBrand() {
     business: query.data?.business ?? DEFAULT_BUSINESS,
     customTour: query.data?.customTour ?? DEFAULT_CUSTOM_TOUR,
     hotelPickupFeeCents: query.data?.hotelPickupFeeCents ?? DEFAULT_HOTEL_PICKUP_FEE_CENTS,
+    onlinePayments: query.data?.onlinePayments ?? false,
     bookingCutoffHours: query.data?.bookingCutoffHours ?? 3,
     offerBar: query.data?.offerBar ?? DEFAULT_OFFER_BAR,
     promoBanner: query.data?.promoBanner ?? DEFAULT_PROMO_BANNER,

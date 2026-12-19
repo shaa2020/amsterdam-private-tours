@@ -206,9 +206,9 @@ function ToursPage() {
           <div className="container-x py-4 grid grid-cols-2 md:grid-cols-4 gap-y-3 gap-x-6 text-[12px] md:text-[13px]">
             {[
               "Private groups only — never shared",
-              `Hotel pick-up & drop-off · €${pickupFee}`,
+              pickupFee > 0 ? `Hotel pick-up & drop-off · €${pickupFee}` : "Hotel pick-up & drop-off included",
               "Free cancellation up to 24h before",
-              "Licensed local driver-guides · comfortable private cars",
+              "Local driver-guide · comfortable private car or van",
             ].map((t) => (
               <div key={t} className="flex items-start gap-2">
                 <span className="text-gold mt-[1px]">✓</span>
@@ -395,7 +395,7 @@ function ToursPage() {
             {[
               {
                 q: "Pick-up & drop-off",
-                a: `We collect you from your hotel or apartment anywhere in central Amsterdam and drop you back. Door-to-door pick-up is €${pickupFee} per booking, added at checkout only if you choose it.`,
+                a: `We collect you from your hotel or apartment anywhere in central Amsterdam and drop you back. ${pickupFee > 0 ? `Door-to-door pick-up is €${pickupFee} per booking, added at checkout only if you choose it.` : "Door-to-door pick-up is included in the group price."}`,
               },
               {
                 q: "Rain",
@@ -627,12 +627,9 @@ function TourGridCard({
               <span className="text-gold">·</span> {i}
             </li>
           ))}
-          <li className="flex gap-2 text-[12px] text-body">
-            <span className="text-gold">·</span> English & Dutch guide · instant confirmation
-          </li>
         </ul>
 
-        <div className="flex items-end justify-between pt-5 border-t border-border">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pt-5 border-t border-border">
           <div>
             <p className="text-[10px] uppercase tracking-widest text-body mb-1">{tour.perPersonPricing ? "Price per person" : "Price per group"}</p>
             <div className="flex items-baseline gap-2 flex-wrap">
@@ -644,11 +641,11 @@ function TourGridCard({
             <p className="text-[11px] text-body mt-1">{priceUnitLabel(tour.perPersonPricing)}</p>
             <p className="text-[10px] text-body/70 mt-1">Free cancellation up to 24h before</p>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex gap-2 shrink-0">
             <Link
               to="/tours/$slug"
               params={{ slug: tour.slug }}
-              className="px-4 py-2.5 rounded-full border border-border text-ink text-[11px] font-semibold uppercase tracking-widest hover:border-gold hover:text-gold transition"
+              className="text-center px-4 py-2.5 rounded-full border border-border text-ink text-[11px] font-semibold uppercase tracking-widest hover:border-gold hover:text-gold transition"
             >
               Details
             </Link>

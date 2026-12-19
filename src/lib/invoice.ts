@@ -230,7 +230,7 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   y += 15;
   set("normal", 9, BODY);
   const notes = [
-    "Thank you for booking with us. Meeting point details are sent on WhatsApp 24 hours before departure.",
+    "Thank you for booking with us. Your driver's contact and pick-up details are sent 24 hours before departure.",
     "Free cancellation up to 24 hours before the tour. Cancellations made less than 24 hours before the tour are non-refundable; for rescheduled bookings the original booked date and time is counted.",
     "* Price includes Dutch VAT (BTW). Contact us if you need a VAT breakdown for business expenses.",
   ];
@@ -279,7 +279,7 @@ export function buildInvoiceMailto(order: InvoiceOrder, number: string, brandNam
     dateLine +
     `Guests: ${order.guests || 1}\n` +
     `Amount: ${money(order.amount_total)}\n\n` +
-    `We'll be in touch on WhatsApp 24h before departure with meeting point details.\n\n` +
+    `We'll be in touch 24h before departure with your driver's contact and pick-up details.\n\n` +
     `Warm regards,\n${brandName} team`;
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

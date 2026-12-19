@@ -194,7 +194,7 @@ function CustomBuilderPage() {
             <p className="text-[11px] uppercase tracking-[0.3em] text-gold mb-3">
               {customTour.eyebrow}
             </p>
-            <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
+            <h1 className="font-display text-4xl md:text-5xl font-bold mb-4 text-white">
               {customTour.title}
             </h1>
             <p className="max-w-xl mx-auto text-white/75 text-sm md:text-base whitespace-pre-wrap">

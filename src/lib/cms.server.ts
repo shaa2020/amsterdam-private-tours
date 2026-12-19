@@ -131,5 +131,13 @@ export async function fetchSiteSettings() {
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  return data;
+  // Public flag: can visitors pay online right now? (Payment wording follows it.)
+  let online = false;
+  try {
+    const { paymentsStatus } = await import("./payments.server");
+    online = (await paymentsStatus(supabaseAdmin as never)).available;
+  } catch {
+    online = false;
+  }
+  return data ? { ...data, online_payments: online } : data;
 }

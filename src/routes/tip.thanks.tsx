@@ -56,7 +56,7 @@ function TipThanks() {
           <>
             <h1 className="font-display text-2xl text-ink mb-2">Payment not completed</h1>
             <p className="text-sm text-body">
-              Nothing has been charged. You can try again from your tour page, or message us on WhatsApp.
+              Nothing has been charged. You can try again from your tour page, or message us.
             </p>
           </>
         )}

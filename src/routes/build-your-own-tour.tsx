@@ -22,7 +22,7 @@ const FAQS = [
   },
   {
     q: "What if I'd rather just describe what I want?",
-    a: "Message us on WhatsApp with your dates, group size and interests and we'll send back a plan and a price the same day.",
+    a: "Message us with your dates, group size and interests and we'll send back a plan and a price the same day.",
   },
 ];
 
@@ -30,7 +30,7 @@ const STEPS = [
   { n: "01", t: "Pick your duration", d: "Everything starts with time — 1, 2, 3 or 4+ hours. The duration sets the base price and how many stops realistically fit." },
   { n: "02", t: "Add your stops", d: "The canals, the Jordaan, the Museum Quarter, food stops, windmill and countryside add-ons. Each option shows what it adds to the price." },
   { n: "03", t: "Choose extras", d: "Hotel pick-up, a photo stop package, longer breaks — add only what you actually want." },
-  { n: "04", t: "Confirm and pay", d: "Pay in full or leave a 20% deposit. Your request lands with our team and we confirm the driver by WhatsApp." },
+  { n: "04", t: "Confirm and pay", d: "Send your request. Our team checks the route and confirms your driver and the final plan personally." },
 ];
 
 export const Route = createFileRoute("/build-your-own-tour")({
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/build-your-own-tour")({
       {
         property: "og:description",
         content:
-          "Pick your duration, stops and extras — live pricing, private driver, confirmed by WhatsApp.",
+          "Pick your duration, stops and extras — live pricing, private driver, confirmed personally.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

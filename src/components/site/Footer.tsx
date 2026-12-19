@@ -75,7 +75,6 @@ export function Footer() {
             Private day tours from Amsterdam by car, for groups of up to 6 at one price per group.
             Run by a small local team.
           </p>
-          <p className="eyebrow text-ink/40">© {new Date().getFullYear()} {brandName} · Amsterdam, Netherlands</p>
         </div>
 
         <div className="col-span-2 sm:col-span-1 lg:col-span-2">
@@ -98,7 +97,6 @@ export function Footer() {
             <li><Link to="/tours" className="hover:text-gold transition-colors">Tours</Link></li>
             <li><Link to="/tours/custom" className="hover:text-gold transition-colors">Build Your Tour</Link></li>
             <li><Link to="/booking/manage" className="hover:text-gold transition-colors">Manage Booking</Link></li>
-            <li><Link to="/journal" className="hover:text-gold transition-colors">Journal</Link></li>
           </ul>
         </div>
 
@@ -148,14 +146,14 @@ export function Footer() {
 
         <div className="col-span-2 lg:col-span-12 border-t border-border pt-8">
           <h4 className="font-display font-semibold text-ink mb-4">Where we go</h4>
-          <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-body">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 text-sm text-body">
             <li><Link to="/amsterdam-private-tours" className="hover:text-gold transition-colors">Private tours in Amsterdam</Link></li>
             <li><Link to="/zaanse-schans-private-tours" className="hover:text-gold transition-colors">Zaanse Schans private tours</Link></li>
             <li><Link to="/volendam-marken-private-tours" className="hover:text-gold transition-colors">Volendam & Marken tours</Link></li>
             <li><Link to="/keukenhof-tulip-tours" className="hover:text-gold transition-colors">Keukenhof tulip tours</Link></li>
             <li><Link to="/amsterdam-cruise-port-tours" className="hover:text-gold transition-colors">Cruise port shore excursions</Link></li>
             <li><Link to="/book-direct" className="hover:text-gold transition-colors">Book direct & save</Link></li>
-            <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">private tour prices</Link></li>
+            <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">Private tour prices</Link></li>
           </ul>
         </div>
       </div>

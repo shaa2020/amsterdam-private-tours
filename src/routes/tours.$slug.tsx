@@ -360,7 +360,7 @@ function TourPage() {
               <li className="flex gap-3"><span className="text-gold font-bold">✓</span> <span><span className="text-ink font-medium">Free cancellation</span> up to 24 hours before your tour start time — full refund, no questions asked.</span></li>
               <li className="flex gap-3"><span className="text-ink/40">✕</span> <span>Cancellations made <span className="text-ink font-medium">less than 24 hours</span> before the tour are <span className="text-ink font-medium">non-refundable</span>.</span></li>
               <li className="flex gap-3"><span className="text-ink/40">✕</span> <span>If you reschedule and later cancel, refund eligibility is calculated from the <span className="text-ink font-medium">original booked date and time</span> — not the rescheduled one.</span></li>
-              <li className="flex gap-3"><span className="text-gold font-bold">✓</span> <span>Rescheduling within the 24h window is possible subject to availability — message us on WhatsApp.</span></li>
+              <li className="flex gap-3"><span className="text-gold font-bold">✓</span> <span>Rescheduling within the 24h window is possible subject to availability — just message us.</span></li>
             </ul>
           </div>
 
@@ -387,7 +387,7 @@ function TourPage() {
       {related.length > 0 && (
         <section className="bg-cloud/60 py-20 md:py-24">
           <div className="container-x">
-            <div className="flex items-end justify-between mb-10">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-10">
               <div>
                 <p className="eyebrow text-gold mb-2">More to explore</p>
                 <h2 className="font-display text-3xl md:text-4xl font-bold text-ink">You may also love</h2>

@@ -18,13 +18,13 @@ const FALLBACK: Faq[] = [
     id: "fallback-cancel",
     question: "What is your cancellation policy?",
     answer:
-      "Free cancellation up to 24 hours before the tour — you get a full refund, no questions asked. Cancellations made less than 24 hours before the tour are non-refundable. If you reschedule your tour and later cancel, refund eligibility is calculated from the ORIGINAL booked date and time, not the rescheduled one. Need help? Message us on WhatsApp.",
+      "Free cancellation up to 24 hours before the tour — you get a full refund, no questions asked. Cancellations made less than 24 hours before the tour are non-refundable. If you reschedule your tour and later cancel, refund eligibility is calculated from the ORIGINAL booked date and time, not the rescheduled one. Need help? Just message us.",
   },
   {
     id: "fallback-book",
     question: "How do I book a private day tour?",
     answer:
-      "You can book directly through any tour page, by using our Build Your Tour designer, on WhatsApp, or by contacting us. We reply within four hours.",
+      "You can book directly through any tour page, by using our Build Your Tour designer, or by contacting us. We reply within four hours.",
   },
 ];
 
@@ -66,7 +66,8 @@ export const Route = createFileRoute("/faq")({
 
 function FAQPage() {
   const locale = useLocale();
-  const { data } = useQuery(faqsQuery(locale));
+  const loaderFaqs = Route.useLoaderData();
+  const { data } = useQuery({ ...faqsQuery(locale), initialData: loaderFaqs });
   const faqs = data && data.length > 0 ? data : FALLBACK;
 
   return (

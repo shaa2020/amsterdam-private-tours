@@ -51,7 +51,7 @@ export function isTooSoon(
 export function tooSoonMessage(hours: number = MIN_NOTICE_HOURS) {
   const h = Math.max(0, hours);
   const label = h === 1 ? "1 hour" : `${h} hours`;
-  return `Tours starting in less than ${label} can't be booked online. Message us on WhatsApp to check last-minute availability.`;
+  return `Tours starting in less than ${label} can't be booked online. Message us to check last-minute availability.`;
 }
 
 export function assertNotTooSoon(

@@ -225,7 +225,7 @@ function ManageBookingPage() {
                       </span>
                       <span>
                         <span className="block text-sm font-medium text-ink">Message us</span>
-                        <span className="block text-[11px] text-body">Ask a question on WhatsApp</span>
+                        <span className="block text-[11px] text-body">{WHATSAPP_PHONE ? "Ask a question on WhatsApp" : "Ask a question by email"}</span>
                       </span>
                     </span>
                     <span className="text-xs text-gold font-medium">Open</span>

@@ -5,11 +5,11 @@ import { SITE_URL, BRAND_NAME } from "@/config/site";
 const FAQS: LandingFaq[] = [
   {
     q: "How do I book a private tour in Amsterdam?",
-    a: "Pick a tour, choose your date and number of guests, and pay online by card, Apple Pay, Google Pay or PayPal. You can also pay a 20% deposit and settle the rest on the day.",
+    a: "Pick a tour, choose your date and number of guests, and send your booking. The checkout shows how and when to pay, and you get a confirmation email straight away.",
   },
   {
     q: "How far in advance should I book?",
-    a: "In summer we often sell out 2–3 days ahead. Off-season, same-day bookings are usually fine — message us on WhatsApp and we'll check availability straight away.",
+    a: "In summer we often sell out 2–3 days ahead. Off-season, same-day bookings are usually fine — message us and we'll check availability straight away.",
   },
   {
     q: "Is hotel pick-up included?",
@@ -28,13 +28,13 @@ export const Route = createFileRoute("/book-a-tour")({
       {
         name: "description",
         content:
-          "Book a private tour from Amsterdam online in under two minutes. One price per group, instant confirmation, free cancellation up to 24 hours before.",
+          "Book a private tour from Amsterdam online in under two minutes. One price per group, hotel pick-up included, free cancellation up to 24 hours before.",
       },
       { property: "og:title", content: "Book a Private Tour from Amsterdam" },
       {
         property: "og:description",
         content:
-          "Private tours, local drivers, instant confirmation and free cancellation up to 24 hours before.",
+          "Private tours, local drivers, one group price and free cancellation up to 24 hours before.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/book-a-tour")({
       whatsappMessage={`Hi ${BRAND_NAME}! I'd like to book a tour — can you check availability?`}
       bullets={[
         "Instant online confirmation",
-        "Pay in full or 20% deposit",
+        "One price for up to 6 guests",
         "Free cancellation 24h before",
         "Private group, local driver",
       ]}
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/book-a-tour")({
       sections={[
         {
           title: "Booking takes about two minutes",
-          body: "Select a tour, choose your date and start time, tell us how many of you there are and add hotel pick-up if you want it. Pay by card, Apple Pay, Google Pay or PayPal — or leave a 20% deposit and pay the balance on the day. You get a confirmation email with your booking ID and a WhatsApp-ready contact for your driver.",
+          body: "Select a tour, choose your date and start time, tell us how many of you there are and add hotel pick-up if you want it. The checkout shows how and when to pay. You get a confirmation email with your booking ID, and your driver's contact details the day before.",
         },
         {
           title: "Flexible after you book",

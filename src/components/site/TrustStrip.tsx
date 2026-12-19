@@ -1,17 +1,19 @@
-import { ShieldCheck, RotateCcw, Wallet, Users } from "lucide-react";
+import { Car, RotateCcw, Wallet, Users } from "lucide-react";
+import { useSiteBrand } from "@/lib/brand";
 
-const ITEMS = [
-  { Icon: ShieldCheck, k: "Licensed local operator" },
-  { Icon: RotateCcw, k: "Free cancellation 24h" },
-  { Icon: Wallet, k: "20% deposit to book" },
-  { Icon: Users, k: "One price per group" },
-];
 
 /**
  * Permanent trust band. Always visible — it answers the questions travellers
  * ask before they are willing to book with a company abroad.
  */
 export function TrustStrip() {
+  const { onlinePayments } = useSiteBrand();
+  const ITEMS = [
+    { Icon: Car, k: "Private car & driver" },
+    { Icon: RotateCcw, k: "Free cancellation 24h" },
+    { Icon: Wallet, k: onlinePayments ? "20% deposit to book" : "Book now, pay later" },
+    { Icon: Users, k: "One price per group" },
+  ];
   return (
     <section className="border-y border-ink/10 bg-white">
       <ul className="container-x py-4 md:py-6 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-3 lg:gap-x-4">

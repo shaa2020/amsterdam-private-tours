@@ -123,7 +123,7 @@ function SuccessPage() {
             <p className="text-body text-sm mb-6">
               {state.name ? `Thanks ${state.name.split(" ")[0]}! ` : "Thank you! "}
               We've confirmed your booking{state.tour ? ` for ${state.tour}` : ""}.
-              You'll receive details on WhatsApp shortly.
+              You'll receive the details by email shortly.
             </p>
             {state.amount ? (
               <p className="font-display text-3xl text-gold mb-6">
@@ -162,7 +162,7 @@ function SuccessPage() {
               <p className="text-[11px] font-semibold uppercase tracking-widest text-body mb-3">What happens next</p>
               <ol className="space-y-3">
                 {[
-                  "You'll get a WhatsApp/email confirmation from our team within a few hours.",
+                  "You'll get an email confirmation from our team within a few hours.",
                   "24 hours before the tour we send your driver's name, phone number and exact pickup point.",
                   "On the day, meet your driver at the agreed spot — just bring comfortable shoes.",
                 ].map((t, i) => (

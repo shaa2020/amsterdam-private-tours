@@ -17,6 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ExitPopup } from "@/components/site/ExitPopup";
 import { PromoSlot } from "@/components/promo/PromoSlot";
 import { SiteMotion } from "@/components/site/SiteMotion";
+import { Nav } from "@/components/site/Nav";
+import { Footer } from "@/components/site/Footer";
 import { gtmHeadScript, GtmNoScript, GtmPageViews, gtagSrc, gtagInitScript } from "@/components/analytics/Gtm";
 
 import appCss from "../styles.css?url";
@@ -24,7 +26,9 @@ import appCss from "../styles.css?url";
 import { CITY, CONTACT_EMAIL, COUNTRY_CODE, SITE_URL, WHATSAPP_PHONE, BRAND_NAME } from "@/config/site";
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+    <>
+    <Nav />
+    <div className="flex min-h-[80vh] items-center justify-center bg-paper px-4 pt-[100px] pb-16">
       <div className="max-w-md text-center">
         <p className="eyebrow text-gold mb-3">404 — Wrong turn</p>
         <h1 className="font-display text-4xl md:text-5xl font-bold text-ink leading-tight">
@@ -49,6 +53,8 @@ function NotFoundComponent() {
         </div>
       </div>
     </div>
+    <Footer />
+    </>
   );
 }
 
