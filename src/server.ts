@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { SITE_DOMAIN } from "./config/site";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -83,8 +84,27 @@ function isClientAbort(error: unknown): boolean {
   return err.cause ? isClientAbort(err.cause) : false;
 }
 
+/**
+ * Send visitors on www or the old free workers.dev address to the main domain.
+ * Only page views (GET/HEAD) outside /api are moved, so scheduled jobs and
+ * webhooks that still call an old address keep working.
+ */
+function canonicalRedirect(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  const host = url.hostname;
+  if (host === SITE_DOMAIN || host === "localhost" || host === "127.0.0.1") return null;
+  if (url.pathname.startsWith("/api/")) return null;
+  if (host === `www.${SITE_DOMAIN}` || host.endsWith(".workers.dev")) {
+    return Response.redirect(`https://${SITE_DOMAIN}${url.pathname}${url.search}`, 301);
+  }
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const redirect = canonicalRedirect(request);
+    if (redirect) return redirect;
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

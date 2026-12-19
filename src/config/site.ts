@@ -11,10 +11,10 @@
  */
 
 /** Your domain, e.g. "amsterdamprivatetours.com". */
-export const SITE_DOMAIN = "amsterdam-tours.iamshanto7860.workers.dev"; // TODO: change to your own domain when you buy one
+export const SITE_DOMAIN = "queholland.com";
 export const SITE_URL = `https://${SITE_DOMAIN}`;
-/** Sub-domain used for outgoing e-mail (set up under Cloud → Emails). */
-export const EMAIL_SENDER_DOMAIN = `notify.${SITE_DOMAIN}`;
+/** Domain used for outgoing e-mail (authenticated in Brevo). */
+export const EMAIL_SENDER_DOMAIN = SITE_DOMAIN;
 
 export const CITY = "Amsterdam";
 /** City name as locals write it (used in addresses). */
@@ -34,7 +34,7 @@ export const BRAND_TAGLINE = "Private day tours by car";
 export const GROUP_MAX_GUESTS = 6;
 
 /** Defaults until set in Admin → Settings. Replace with your real details. */
-export const CONTACT_EMAIL = `hello@${SITE_DOMAIN}`;
+export const CONTACT_EMAIL = `info@${SITE_DOMAIN}`;
 export const CONTACT_PHONE = "+31 20 000 0000"; // TODO: your Dutch phone number
 export const WHATSAPP_PHONE = "+31200000000"; // TODO: same number, digits only after +
 export const ADDRESS_LINE1 = "Prins Hendrikkade 1"; // TODO: your business address
