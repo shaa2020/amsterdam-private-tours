@@ -176,13 +176,13 @@ function Hero() {
   }
 
   return (
-    <section className="relative h-[84svh] min-h-[560px] max-h-[860px] md:h-[88svh] md:min-h-[620px] overflow-hidden bg-ink">
+    <section className="relative flex flex-col min-h-[88svh] md:min-h-[620px] md:h-[88svh] md:max-h-[860px] overflow-hidden bg-ink">
       {settingsReady && <HeroSlideshow slides={usableSlides} activeIndex={activeSlide} />}
       {/* Mobile: dark from the bottom, where the text sits. Desktop: dark from the left. */}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/5 md:bg-gradient-to-r md:from-ink/75 md:via-ink/35 md:to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 hidden md:block bg-gradient-to-t from-ink/60 to-transparent" />
 
-      <div className="relative h-full container-x flex flex-col justify-end pt-[110px] pb-8 md:pb-20">
+      <div className="relative flex-1 w-full container-x flex flex-col justify-end pt-[110px] pb-8 md:pb-20">
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-white text-[12px] md:text-[13px] font-medium mb-5 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:100ms]">
             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -302,14 +302,11 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
         </p>
       )}
 
-      <div className="-mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6 sm:gap-y-12 sm:overflow-visible">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6 sm:gap-y-12">
         {dayTours.slice(0, 6).map((t) => (
-          <div key={t.slug} className="snap-start shrink-0 w-[80%] sm:w-auto">
-            <TourCardHome tour={t} onBook={() => onBook(t)} />
-          </div>
+          <TourCardHome key={t.slug} tour={t} onBook={() => onBook(t)} />
         ))}
       </div>
-      <p className="mt-4 text-[12px] text-body sm:hidden">Swipe to see more tours →</p>
     </section>
   );
 }
@@ -317,11 +314,11 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
 function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
   const pricing = tourPricing(tour);
   return (
-    <article className="group flex flex-col">
+    <article className="group min-w-0 flex flex-row sm:flex-col gap-3.5 sm:gap-0 rounded-xl sm:rounded-none border border-ink/10 sm:border-0 p-2.5 sm:p-0">
       <Link
         to="/tours/$slug"
         params={{ slug: tour.slug }}
-        className="relative block aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-xl sm:rounded-lg bg-cloud"
+        className="relative block w-[38%] shrink-0 aspect-square sm:w-auto sm:aspect-[4/3] overflow-hidden rounded-lg bg-cloud"
       >
         <MediaImage
           src={tour.image}
@@ -335,11 +332,11 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
           </span>
         )}
       </Link>
-      <div className="pt-4 flex flex-col flex-1">
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-body">
+      <div className="min-w-0 py-1 sm:pt-4 sm:py-0 flex flex-col flex-1">
+        <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] text-body">
           <Clock className="h-3.5 w-3.5" strokeWidth={1.75} /> {tour.duration}
         </span>
-        <h3 className="mt-2 font-display text-[19px] font-semibold text-ink leading-snug">
+        <h3 className="mt-1 sm:mt-2 font-display text-[16px] sm:text-[19px] font-semibold text-ink leading-snug">
           <Link
             to="/tours/$slug"
             params={{ slug: tour.slug }}
@@ -348,9 +345,9 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
             {tour.title}
           </Link>
         </h3>
-        <div className="mt-auto pt-4 flex items-end justify-between gap-4">
+        <div className="mt-auto pt-2 sm:pt-4 flex items-end justify-between gap-2 sm:gap-4">
           <div>
-            <span className="font-display text-[22px] font-semibold text-ink">
+            <span className="font-display text-[19px] sm:text-[22px] font-semibold text-ink">
               €{pricing.current}
             </span>
             {pricing.onSale && (
@@ -363,7 +360,7 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
           <button
             type="button"
             onClick={onBook}
-            className="h-10 px-5 shrink-0 rounded-md bg-ink text-white text-[13px] font-semibold hover:bg-gold transition-colors"
+            className="h-9 sm:h-10 px-4 sm:px-5 shrink-0 rounded-full sm:rounded-md bg-ink text-white text-[13px] font-semibold hover:bg-gold transition-colors"
           >
             Book
           </button>
