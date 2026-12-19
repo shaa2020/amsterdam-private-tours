@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/cron/email-preview")({
         const cronSecret = process.env["CRON_SECRET"];
         if (!cronSecret || request.headers.get("x-cron-secret") !== cronSecret)
           return new Response("Unauthorized", { status: 401 });
-        const { bookingId } = (await request.json().catch(() => ({}))) as { bookingId?: string };
+        const { bookingId, keys } = (await request.json().catch(() => ({}))) as { bookingId?: string; keys?: string[] };
         if (!bookingId) return Response.json({ error: "bookingId required" }, { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/cron/email-preview")({
           return Response.json({ error: "test booking not found" }, { status: 404 });
 
         const results: Record<string, unknown> = {};
-        for (const key of KEYS) {
+        for (const key of keys?.length ? keys : KEYS) {
           try {
             const overrides =
               key === "custom_message"
