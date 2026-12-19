@@ -1,6 +1,6 @@
 import { trackPhoneClick } from "@/lib/analytics";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/site/BrandLogo";
 import { useSiteBrand } from "@/lib/brand";
 import { PromoTopBar } from "@/components/promo/PromoSlot";
@@ -14,6 +14,19 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
   const { brandName, business } = useSiteBrand();
   const phone = isRealPhone(business.contactPhone) ? business.contactPhone : "";
   const phoneTel = phone ? `tel:${phone.replace(/\s+/g, "")}` : "";
+
+  // Publish the header height so sticky bars can sit exactly below it.
+  const headerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const apply = () =>
+      document.documentElement.style.setProperty("--site-header-h", `${Math.round(el.getBoundingClientRect().bottom)}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Lock body scroll when mobile menu open
   useEffect(() => {
@@ -37,7 +50,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
   return (
     <>
     <PromoTopBar />
-    <header style={{ top: "var(--tt24-top-promo, 0px)" }} className="fixed inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-border shadow-[0_2px_20px_rgba(10,10,10,0.06)]">
+    <header ref={headerRef} style={{ top: "var(--tt24-top-promo, 0px)" }} className="fixed inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-border shadow-[0_2px_20px_rgba(10,10,10,0.06)]">
       {/* Top utility strip — desktop only */}
       <div className="hidden md:block bg-ink text-white">
         <div className="container-x flex items-center justify-between h-9 text-[11px]">

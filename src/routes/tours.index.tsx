@@ -220,7 +220,8 @@ function ToursPage() {
       </header>
 
       {/* STICKY FILTER BAR */}
-      <div className="sticky top-[78px] z-30 bg-white border-b border-border shadow-[0_4px_15px_rgba(10,10,10,0.05)]">
+      {/* Sticky only on large screens: on phones it would cover a third of the screen. */}
+      <div className="relative lg:sticky lg:top-[var(--site-header-h,112px)] z-30 bg-white border-b border-border lg:shadow-[0_4px_15px_rgba(10,10,10,0.05)]">
         <div className="container-x py-4 flex flex-col gap-3">
           <div className="flex flex-row gap-2 items-center md:justify-between">
             <div className="relative flex-1 md:max-w-md">

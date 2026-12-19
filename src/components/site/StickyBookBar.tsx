@@ -22,6 +22,7 @@ export function StickyBookBar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+
   // Sit exactly above whatever promo strips are currently visible.
   useEffect(() => {
     const el = document.getElementById("tt24-bottom-stack");
@@ -53,7 +54,9 @@ export function StickyBookBar() {
   }, [show]);
 
 
-  const prices = tours.map((t) => tourPricing(t).current).filter((n) => n > 0);
+  // "From" price of the day tours (airport transfers are not tours).
+  const dayTours = tours.filter((t) => !/airport|transfer|schiphol/i.test(`${t.categorySlug ?? ""} ${t.slug}`));
+  const prices = (dayTours.length ? dayTours : tours).map((t) => tourPricing(t).current).filter((n) => n > 0);
   const from = prices.length ? Math.min(...prices) : null;
 
   if (!show) return null;
