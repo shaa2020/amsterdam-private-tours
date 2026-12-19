@@ -6,6 +6,7 @@ import { CalendarIcon, Users, Clock, MapPin, Check, CreditCard, Loader2 } from "
 import { type Tour, tourPricing } from "@/lib/cms";
 import { DurationOptions } from "@/components/site/DurationOptions";
 import { activeOptions, optionPrice } from "@/lib/tour-options";
+import { startTimesFor } from "@/lib/tour-times";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +36,6 @@ import { isTooSoon, tooSoonMessage } from "@/lib/booking-cutoff";
 import { whatsappHref } from "@/components/site/Whatsapp";
 import { BRAND_NAME } from "@/config/site";
 
-const TIME_SLOTS = ["09:00", "10:30", "13:00", "15:00", "17:00", "18:30"];
 
 export function BookingModal({
   tour,
@@ -123,6 +123,11 @@ export function BookingModal({
     ? { current: optionPrice(selectedOption), original: selectedOption.price }
     : basePricing;
   const durationLabel = selectedOption?.durationLabel || tour.duration;
+  const timeSlots = startTimesFor({
+    minutes: selectedOption?.durationMinutes,
+    durationText: tour.duration,
+    transfer: /airport|transfer/i.test(`${tour.categorySlug} ${tour.slug}`),
+  }).slots;
   const perPersonPricing = tour.perPersonPricing === true;
   const limits = guestLimits(perPersonPricing);
   const q = quote({
@@ -344,7 +349,10 @@ export function BookingModal({
                     compact
                     options={options}
                     selectedId={selectedOption?.id ?? null}
-                    onSelect={setOptionId}
+                    onSelect={(id: string) => {
+                      setOptionId(id);
+                      setTime("");
+                    }}
                   />
                 </div>
               )}
@@ -381,8 +389,8 @@ export function BookingModal({
               {/* Time slots */}
               <div>
                 <label className="text-[11px] font-semibold uppercase tracking-widest text-ink/60 block mb-2">Start time</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {TIME_SLOTS.map((t) => (
+                <div className={cn("grid gap-2", timeSlots.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+                  {timeSlots.map((t) => (
                     <button
                       type="button"
                       key={t}

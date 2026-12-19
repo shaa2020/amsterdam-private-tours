@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-export const TIME_SLOTS = ["09:00", "10:30", "13:00", "15:00", "17:00", "18:30"];
+import { ALL_START_TIMES } from "@/lib/tour-times";
+
+export const TIME_SLOTS = ALL_START_TIMES;
 
 /**
  * Public availability lookup. Returns only aggregate counts — never customer data.

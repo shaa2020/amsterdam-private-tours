@@ -31,8 +31,8 @@ import { activeOptions, optionPrice, type TourOption } from "@/lib/tour-options"
 import { useCheckoutDraft, readResumeParams } from "@/lib/checkout-draft";
 import { useEffect } from "react";
 import { BRAND_NAME } from "@/config/site";
+import { startTimesFor, defaultStartTime, clampTime } from "@/lib/tour-times";
 
-const TIME_SLOTS = ["09:00", "10:30", "13:00", "15:00", "17:00", "18:30"];
 
 export function TourBookingPanel({
   tour,
@@ -69,7 +69,15 @@ export function TourBookingPanel({
   const pickupFee = Math.max(0, Math.round((hotelPickupFeeCents || 0) / 100));
 
   const [date, setDate] = useState<Date | undefined>();
-  const [time, setTime] = useState<string>(TIME_SLOTS[1]);
+  const isTransferTour = /airport|transfer/i.test(`${tour.categorySlug} ${tour.slug}`);
+  const startTimes = startTimesFor({ minutes: chosen?.durationMinutes, durationText: tour.duration, transfer: isTransferTour });
+  const TIME_SLOTS = startTimes.slots;
+  const [time, setTime] = useState<string>(() => defaultStartTime(startTimes));
+  // A different duration has different start times: keep the chosen time valid.
+  useEffect(() => {
+    setTime((t) => (TIME_SLOTS.includes(t) ? t : clampTime(t, startTimes) === t ? t : defaultStartTime(startTimes)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startTimes.min, startTimes.max]);
   const [guests, setGuests] = useState(perPersonPricing ? minGuests : 2);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -170,7 +178,7 @@ export function TourBookingPanel({
     if (resume.name) setName(resume.name);
     if (resume.email) setEmail(resume.email);
     if (resume.phone) setPhone(resume.phone);
-    if (resume.time) setTime(resume.time);
+    if (resume.time) setTime(clampTime(resume.time, startTimes));
     if (resume.guests) setGuests(resume.guests);
     if (resume.date) {
       const parsed = new Date(`${resume.date}T00:00:00`);
@@ -436,7 +444,7 @@ export function TourBookingPanel({
         {/* Time */}
         <div>
           <label className="text-[10px] uppercase tracking-widest text-body font-bold block mb-2">Start Time</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className={cn("grid gap-2", TIME_SLOTS.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
             {TIME_SLOTS.map((t) => {
               const info = slotInfo(t);
               const full = !!info?.full;
@@ -465,12 +473,15 @@ export function TourBookingPanel({
             })}
           </div>
            <label className="mt-3 block text-[11px] text-body">
-             Or choose any time
+             Or choose a time between {startTimes.min} and {startTimes.max}
              <input
                type="time"
                step={60}
+               min={startTimes.min}
+               max={startTimes.max}
                value={time}
                onChange={(event) => setTime(event.target.value)}
+               onBlur={(event) => setTime(clampTime(event.target.value, startTimes))}
                className="mt-1.5 min-h-11 w-full rounded-[2px] border border-border bg-paper px-4 py-2.5 text-sm text-ink focus:border-gold focus:outline-none"
              />
            </label>
@@ -497,7 +508,7 @@ export function TourBookingPanel({
 
         {/* Guests */}
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-body font-bold block mb-2">Travelers</label>
+          <label className="text-[10px] uppercase tracking-widest text-body font-bold block mb-2">Group size</label>
           <div className="flex items-center justify-between px-4 py-3 border border-border bg-paper rounded-[2px]">
             <span className="text-sm text-ink">
               {guests} {guests === 1 ? "Guest" : "Guests"}
@@ -529,7 +540,7 @@ export function TourBookingPanel({
             </p>
           ) : (
             <p className="text-[11px] text-body mt-1.5">
-              Same price for 1 to {GROUP_MAX_GUESTS} guests. Larger group? Message us.
+              Price is for your whole group, not per person. Same price for 1 to {GROUP_MAX_GUESTS} guests.
             </p>
           )}
         </div>

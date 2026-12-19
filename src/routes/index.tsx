@@ -353,30 +353,32 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
 
 function GroupPrice() {
   const { fromPrice } = Route.useLoaderData();
-  const example = fromPrice ?? 240;
-  const rows = [1, 2, 4, GROUP_MAX_GUESTS];
+  const vehicles = [
+    { size: "1–4 guests", car: "Private car" },
+    { size: `5–${GROUP_MAX_GUESTS} guests`, car: "Private van" },
+  ];
   return (
     <section className="bg-ink text-white">
       <div className="container-x py-16 md:py-20 grid lg:grid-cols-2 gap-12 items-center">
         <div>
           <h2 className="font-display text-[28px] md:text-[36px] font-semibold leading-tight tracking-tight text-white">
-            One price for the whole car.
+            One price for your private group.
           </h2>
           <p className="mt-4 text-white/70 text-[16px] leading-relaxed max-w-md">
-            Same price for 1 to {GROUP_MAX_GUESTS} guests. Fuel, parking and pickup included.
+            Not per person. The tour price covers your whole group of 1 to {GROUP_MAX_GUESTS}, with
+            fuel, parking and hotel pickup included. No other travellers join.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-lg bg-white/15">
-          {rows.map((n) => (
-            <div key={n} className="bg-ink px-4 py-5 sm:py-6">
-              <p className="text-[13px] text-white/60">
-                {n} {n === 1 ? "guest" : "guests"}
+        <div className="grid sm:grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/15">
+          {vehicles.map((v) => (
+            <div key={v.size} className="bg-ink px-6 py-6">
+              <p className="text-[13px] text-white/60">{v.car}</p>
+              <p className="mt-1 text-[17px] font-semibold text-white">{v.size}</p>
+              <p className="mt-4 font-display text-[30px] font-semibold text-white">
+                {fromPrice ? `from €${fromPrice}` : "Group price"}
               </p>
-              <p className="mt-1 font-display text-[22px] sm:text-[26px] font-semibold text-white">
-                €{Math.round(example / n)}
-              </p>
-              <p className="text-[12px] text-white/50">each</p>
+              <p className="text-[12px] text-white/50">total for the group</p>
             </div>
           ))}
         </div>
