@@ -27,7 +27,7 @@ export const LATITUDE = 52.3676;
 export const LONGITUDE = 4.9041;
 
 /** Business name, used in every page title, e-mail and invoice. */
-export const BRAND_NAME = "Amsterdam Private Tours"; // TODO: your business name
+export const BRAND_NAME = "QUE Holland";
 export const BRAND_TAGLINE = "Private day tours by car";
 
 /** Private tours are priced per group. One price covers 1 up to this many guests. */

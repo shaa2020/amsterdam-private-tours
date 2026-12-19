@@ -30,9 +30,9 @@ DELETE FROM public.business_knowledge;
 DELETE FROM public.travel_categories WHERE NOT EXISTS (SELECT 1 FROM public.travel_guides g WHERE g.category_id = travel_categories.id);
 
 -- Business settings (edit later in Admin → Settings)
-INSERT INTO public.site_settings (id, brand_name) VALUES (true, 'Amsterdam Private Tours') ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.site_settings (id, brand_name) VALUES (true, 'QUE Holland') ON CONFLICT (id) DO NOTHING;
 UPDATE public.site_settings SET
-  brand_name = 'Amsterdam Private Tours',
+  brand_name = 'QUE Holland',
   city = 'Amsterdam',
   country = 'Netherlands',
   address_line1 = 'Prins Hendrikkade 1',
@@ -152,12 +152,12 @@ INSERT INTO public.business_knowledge (label, category, content, sort_order, act
 
 -- Message templates seeded by older migrations: swap the city and brand name.
 UPDATE public.email_templates SET
-  subject = replace(replace(replace(replace(subject, 'Tuk Tuk 24 Lisbon', 'Amsterdam Private Tours'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'Amsterdam Private Tours'),
-  heading = replace(replace(replace(replace(heading, 'Tuk Tuk 24 Lisbon', 'Amsterdam Private Tours'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'Amsterdam Private Tours'),
-  intro   = replace(replace(replace(replace(intro, 'Tuk Tuk 24 Lisbon', 'Amsterdam Private Tours'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'Amsterdam Private Tours'),
-  outro   = replace(replace(replace(replace(outro, 'Tuk Tuk 24 Lisbon', 'Amsterdam Private Tours'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'Amsterdam Private Tours'),
+  subject = replace(replace(replace(replace(subject, 'Tuk Tuk 24 Lisbon', 'QUE Holland'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'QUE Holland'),
+  heading = replace(replace(replace(replace(heading, 'Tuk Tuk 24 Lisbon', 'QUE Holland'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'QUE Holland'),
+  intro   = replace(replace(replace(replace(intro, 'Tuk Tuk 24 Lisbon', 'QUE Holland'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'QUE Holland'),
+  outro   = replace(replace(replace(replace(outro, 'Tuk Tuk 24 Lisbon', 'QUE Holland'), 'Lisbon', 'Amsterdam'), 'Lisboa', 'Amsterdam'), 'Tuk Tuk 24', 'QUE Holland'),
   cta_url = replace(cta_url, 'tuktuk24lisbon.com', 'your-domain.com');
 UPDATE public.guest_message_templates SET
-  body = replace(replace(replace(replace(replace(replace(body, 'Tuk Tuk 24 Lisbon', 'Amsterdam Private Tours'), 'Lisbon traffic', 'Amsterdam traffic'), 'Lisboa', 'Amesterdão'), 'Lisbon', 'Amsterdam'), 'Tuk Tuk 24', 'Amsterdam Private Tours'), 'tuk-tuk', 'car');
+  body = replace(replace(replace(replace(replace(replace(body, 'Tuk Tuk 24 Lisbon', 'QUE Holland'), 'Lisbon traffic', 'Amsterdam traffic'), 'Lisboa', 'Amesterdão'), 'Lisbon', 'Amsterdam'), 'Tuk Tuk 24', 'QUE Holland'), 'tuk-tuk', 'car');
 
 COMMIT;

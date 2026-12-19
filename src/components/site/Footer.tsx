@@ -68,7 +68,7 @@ export function Footer() {
       <div className="container-x py-16 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
         <div className="col-span-2 lg:col-span-4">
           <div className="mb-5">
-            <BrandLogo wordmarkClassName="text-2xl text-ink" />
+            <BrandLogo wordmarkClassName="text-[34px] text-ink" />
           </div>
           <p className="text-sm text-body leading-relaxed mb-6 max-w-xs">
             Private day tours from Amsterdam by car, for groups of up to 6 at one price per group.

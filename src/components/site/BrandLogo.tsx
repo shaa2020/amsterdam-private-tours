@@ -34,37 +34,64 @@ export function BrandLogo({
   }
 
   return (
-    <div className={`flex items-center gap-3 ${className ?? ""}`.trim()}>
-      <FallbackBrandMark />
-      <span className="flex flex-col leading-none min-w-0">
-        <span className={`font-display font-bold tracking-tight text-foreground ${wordmarkClassName ?? "text-[22px] md:text-[26px]"}`.trim()}>
-          {resolvedBrandName}
-        </span>
-        {showTagline && (
-          <span className="hidden sm:block text-[9px] font-semibold uppercase tracking-[0.18em] text-primary/90 mt-1">
-            {DEFAULT_BRAND_TAGLINE}
-          </span>
+    <Wordmark
+      name={resolvedBrandName}
+      className={`${wordmarkClassName ?? "text-[28px]"} ${className ?? ""}`.trim()}
+    />
+  );
+}
+
+/**
+ * The QUE Holland logo, drawn in code so it stays sharp at every size.
+ *
+ * The first word is set large, with its Q drawn as a ring around a red Dutch
+ * sun (the same sun as in the site's artwork); the rest of the name sits
+ * underneath in spaced red capitals. Sized by font-size: pass a text-[…]
+ * class. Colour follows currentColor, so it works on light and dark.
+ */
+export function Wordmark({ name, className = "" }: { name: string; className?: string }) {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const sub = rest.join(" ");
+  const startsWithQ = /^q/i.test(first);
+  return (
+    <span className={`inline-flex flex-col leading-none ${className}`} aria-label={name} role="img">
+      <span aria-hidden="true" className="flex items-end font-display font-extrabold uppercase tracking-[-0.035em]">
+        {startsWithQ ? (
+          <>
+            <QMark className="h-[0.88em] w-auto mb-[0.02em] mr-[0.01em]" />
+            {first.slice(1)}
+          </>
+        ) : (
+          first
         )}
       </span>
-    </div>
+      {sub && (
+        <span
+          aria-hidden="true"
+          className="mt-[0.2em] pl-[0.05em] font-display font-semibold uppercase text-[0.25em] tracking-[0.5em] text-gold"
+        >
+          {sub}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** The Q with the red sun. Ring and tail use currentColor. */
+export function QMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 54 54" className={className} aria-hidden="true">
+      <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="10" />
+      <circle cx="25" cy="25" r="8.5" fill="#d71920" />
+      <path d="M33 36 L47 52" stroke="currentColor" strokeWidth="10" />
+    </svg>
   );
 }
 
 export function FallbackBrandMark() {
-  // Black tile with Amsterdam's three crosses (the "XXX" of the city arms).
-  const x = (cy: number) => (
-    <path
-      key={cy}
-      d={`M16.5 ${cy - 4.5} L25.5 ${cy + 4.5} M25.5 ${cy - 4.5} L16.5 ${cy + 4.5}`}
-      stroke="#d71920"
-      strokeWidth="3"
-      strokeLinecap="square"
-    />
-  );
   return (
-    <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="1" y="1" width="40" height="40" rx="9" fill="#0a0a0a" />
-      {[9.5, 21, 32.5].map(x)}
-    </svg>
+    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-ink text-white">
+      <QMark className="h-6 w-6" />
+    </span>
   );
 }

@@ -65,7 +65,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
           <BrandLogo
             showTagline
             className="pointer-events-none"
-            wordmarkClassName="text-[15px] min-[360px]:text-[17px] sm:text-[19px] md:text-[21px] font-semibold text-ink group-hover:text-gold transition-colors"
+            wordmarkClassName="text-[30px] md:text-[38px] text-ink"
           />
         </Link>
 

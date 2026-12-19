@@ -1,4 +1,4 @@
-# Amsterdam Private Tours — go-live guide
+# QUE Holland — go-live guide
 
 This branch is the **Amsterdam edition** of the Lisbon website, rebuilt for **private day tours
 by car**: one price per group of up to 6 guests. It has the same booking engine, admin panel,
@@ -49,7 +49,7 @@ Open `src/config/site.ts` and change the lines marked `TODO`:
 
 ```ts
 export const SITE_DOMAIN = "your-domain.com"; // your domain, no https://, no www
-export const BRAND_NAME = "Amsterdam Private Tours"; // your business name
+export const BRAND_NAME = "QUE Holland"; // your business name
 export const CONTACT_PHONE = "+31 20 000 0000";
 export const WHATSAPP_PHONE = "+31200000000";
 export const ADDRESS_LINE1 = "Prins Hendrikkade 1";
@@ -58,7 +58,7 @@ export const LEGAL_LINE = "KvK 00000000 · BTW NL000000000B01";
 ```
 
 Everything else (links, e-mails, SEO, robots.txt, sitemap) follows automatically. Also replace
-"Amsterdam Private Tours" in `public/llms.txt`, `public/manifest*.json` and
+"QUE Holland" in `public/llms.txt`, `public/manifest*.json` and
 `supabase/seed/amsterdam-seed.sql` (static files that can't read the config).
 
 ## Step 2 — Database: a free Supabase project ✅ done

@@ -1,7 +1,7 @@
 {
   "id": "/admin",
-  "name": "Tours Admin",
-  "short_name": "Admin",
+  "name": "QUE Holland Admin",
+  "short_name": "QUE Admin",
   "description": "Bookings, operations and content management for the tour business.",
   "start_url": "/admin?source=pwa",
   "scope": "/admin",

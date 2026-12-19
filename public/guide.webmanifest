@@ -1,7 +1,7 @@
 {
   "id": "/guide",
-  "name": "Tours Guide",
-  "short_name": "Guide",
+  "name": "QUE Holland Guide",
+  "short_name": "QUE Guide",
   "description": "Daily tours, payments and guest contact for drivers and guides.",
   "start_url": "/guide",
   "scope": "/guide",
