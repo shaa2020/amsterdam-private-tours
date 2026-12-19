@@ -52,12 +52,12 @@ export function Footer() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Your e-mail"
-              className="h-[46px] px-4 rounded-l-full bg-white text-ink placeholder:text-ink/40 outline-none text-sm border border-border focus:border-gold transition flex-1 md:w-72"
+              className="h-[46px] min-w-0 px-4 rounded-l-full bg-white text-ink placeholder:text-ink/40 outline-none text-sm border border-border focus:border-gold transition flex-1 md:w-72"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="h-[46px] px-6 rounded-r-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-ink transition disabled:opacity-50"
+              className="h-[46px] shrink-0 px-4 sm:px-6 rounded-r-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-ink transition disabled:opacity-50"
             >
               {submitting ? "..." : "Subscribe"}
             </button>
@@ -65,8 +65,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-x py-16 grid md:grid-cols-12 gap-10">
-        <div className="md:col-span-4">
+      <div className="container-x py-16 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
+        <div className="col-span-2 lg:col-span-4">
           <div className="mb-5">
             <BrandLogo wordmarkClassName="text-2xl text-ink" />
           </div>
@@ -77,7 +77,7 @@ export function Footer() {
           <p className="eyebrow text-ink/40">© {new Date().getFullYear()} {brandName} · Amsterdam, Netherlands</p>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="col-span-2 sm:col-span-1 lg:col-span-2">
           <h4 className="font-display font-semibold text-ink mb-5">Address</h4>
           <address className="not-italic text-sm text-body leading-relaxed space-y-2">
             <div>{business.addressLine1}<br />{business.addressLine2}</div>
@@ -86,7 +86,7 @@ export function Footer() {
           </address>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <h4 className="font-display font-semibold text-ink mb-5">Useful Links</h4>
           <ul className="space-y-3 text-sm text-body">
             <li><Link to="/" className="hover:text-gold transition-colors">Home</Link></li>
@@ -97,7 +97,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <h4 className="font-display font-semibold text-ink mb-5">Contact</h4>
           <ul className="space-y-3 text-sm text-body">
             <li><Link to="/about" className="hover:text-gold transition-colors">About Us</Link></li>
@@ -107,7 +107,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <h4 className="font-display font-semibold text-ink mb-5">Follow Us</h4>
           <div className="flex gap-3">
             {[
@@ -139,7 +139,7 @@ export function Footer() {
           )}
         </div>
 
-        <div className="md:col-span-12 border-t border-border pt-8">
+        <div className="col-span-2 lg:col-span-12 border-t border-border pt-8">
           <h4 className="font-display font-semibold text-ink mb-4">Where we go</h4>
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-body">
             <li><Link to="/amsterdam-private-tours" className="hover:text-gold transition-colors">Private tours in Amsterdam</Link></li>

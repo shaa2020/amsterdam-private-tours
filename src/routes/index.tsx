@@ -19,7 +19,7 @@ import { useSiteBrand, mapSiteBrand, SITE_BRAND_KEY, SiteBrandProvider } from "@
 import { useReviewSummary } from "@/lib/reviews";
 import { StarRating } from "@/components/site/StarRating";
 import { priceUnitShort } from "@/lib/pricing";
-import { ArrowRight, Calendar, Check, Clock, MapPin, Users } from "lucide-react";
+import { ArrowRight, Calendar, Check, Clock, MapPin } from "lucide-react";
 import { Artwork } from "@/components/site/Artwork";
 import { getPublicSiteSettings, getPublishedBlogPosts } from "@/lib/cms.functions";
 import { SITE_URL, BRAND_NAME, GROUP_MAX_GUESTS } from "@/config/site";
@@ -95,7 +95,6 @@ function Index() {
         <Tours onBook={setBookingTour} />
         <PromoSlot placement="home_tours" />
         <GroupPrice />
-        <Destinations />
         <HowItWorks />
         <TestimonialsSection />
         <Journal />
@@ -145,9 +144,8 @@ function Hero() {
             <h1 className="mt-5 font-display text-ink font-semibold leading-[1.02] tracking-[-0.025em] text-[42px] sm:text-[56px] lg:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:180ms]">
               See the Netherlands with your own <span className="text-gold">driver.</span>
             </h1>
-            <p className="mt-6 text-body text-[17px] md:text-[18px] leading-relaxed animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:300ms]">
-              Windmills, fishing villages, tulip fields and old Dutch towns. We pick you up at your
-              hotel and drive at your pace. One price for your group of up to {GROUP_MAX_GUESTS}.
+            <p className="mt-5 text-body text-[17px] md:text-[18px] leading-relaxed animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:300ms]">
+              Windmills, villages and tulip fields. Hotel pickup included.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:420ms]">
               <Link
@@ -166,23 +164,16 @@ function Hero() {
                 Ask on WhatsApp
               </WhatsappInline>
             </div>
-            <dl className="mt-11 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-t border-ink/10 pt-6 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:540ms]">
-              {facts.map((f) => (
-                <div key={f.k}>
-                  <dt className="text-[12px] text-body">{f.k}</dt>
-                  <dd className="mt-1 text-[15px] text-ink font-semibold">{f.v}</dd>
-                </div>
-              ))}
-            </dl>
+
           </div>
           <div className="relative animate-[hero-art_1.4s_var(--ease-out-expo)_both] [animation-delay:150ms]">
             <div className="relative aspect-[4/3.4] lg:aspect-[1200/1000] overflow-hidden rounded-2xl bg-cloud">
               <Artwork scene="hero" label="A red car driving along a dike past canal houses and windmills" className="absolute inset-0 h-full w-full" />
             </div>
             <div className="absolute -bottom-5 left-5 md:left-8 rounded-lg bg-white px-5 py-4 shadow-[0_18px_40px_-18px_rgba(10,10,10,0.35)] border border-ink/5">
-              <p className="text-[12px] text-body">Your car, your driver</p>
+              <p className="text-[12px] text-body">Private car, up to {GROUP_MAX_GUESTS} guests</p>
               <p className="mt-0.5 font-display text-[17px] font-semibold text-ink">
-                Up to {GROUP_MAX_GUESTS} guests · one price
+                {fromPrice ? `From €${fromPrice} per group` : "One price per group"}
               </p>
             </div>
           </div>
@@ -292,11 +283,7 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
 
   return (
     <section className="container-x py-16 md:py-24">
-      <SectionHead
-        title="Day tours"
-        intro={`Every tour is private: just your group, your driver and a comfortable car. Prices are for the whole group of up to ${GROUP_MAX_GUESTS}, not per person.`}
-        link={{ to: "/tours", label: "All tours" }}
-      />
+      <SectionHead title="Day tours" link={{ to: "/tours", label: "All tours" }} />
 
       {offerBar.enabled && offerBar.code && (
         <p className="mb-8 text-[14px] text-body">
@@ -336,14 +323,9 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
         )}
       </Link>
       <div className="pt-4 flex flex-col flex-1">
-        <div className="flex items-center gap-4 text-[13px] text-body">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" strokeWidth={1.75} /> {tour.duration}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5" strokeWidth={1.75} /> Up to {GROUP_MAX_GUESTS}
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-body">
+          <Clock className="h-3.5 w-3.5" strokeWidth={1.75} /> {tour.duration}
+        </span>
         <h3 className="mt-2 font-display text-[19px] font-semibold text-ink leading-snug">
           <Link
             to="/tours/$slug"
@@ -353,10 +335,7 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
             {tour.title}
           </Link>
         </h3>
-        {tour.tagline && (
-          <p className="mt-2 text-[14px] text-body leading-relaxed line-clamp-2">{tour.tagline}</p>
-        )}
-        <div className="mt-auto pt-5 flex items-end justify-between gap-4">
+        <div className="mt-auto pt-4 flex items-end justify-between gap-4">
           <div>
             <span className="font-display text-[22px] font-semibold text-ink">
               €{pricing.current}
@@ -371,9 +350,9 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
           <button
             type="button"
             onClick={onBook}
-            className="h-10 px-5 rounded-md bg-ink text-white text-[13px] font-semibold hover:bg-gold transition-colors"
+            className="h-10 px-5 shrink-0 rounded-md bg-ink text-white text-[13px] font-semibold hover:bg-gold transition-colors"
           >
-            Check dates
+            Book
           </button>
         </div>
       </div>
@@ -394,106 +373,24 @@ function GroupPrice() {
           <h2 className="font-display text-[28px] md:text-[36px] font-semibold leading-tight tracking-tight text-white">
             One price for the whole car.
           </h2>
-          <p className="mt-4 text-white/75 text-[16px] leading-relaxed max-w-lg">
-            You pay for the tour, not per seat. Whether you are two or {GROUP_MAX_GUESTS}, the price
-            stays the same, so families and friends travelling together pay less each. Fuel, parking
-            and hotel pickup are included.
+          <p className="mt-4 text-white/70 text-[16px] leading-relaxed max-w-md">
+            Same price for 1 to {GROUP_MAX_GUESTS} guests. Fuel, parking and pickup included.
           </p>
-          <ul className="mt-6 space-y-2 text-[15px] text-white/85">
-            {[
-              "Private car for up to 4, private van for 5 to 6",
-              "Child seats on request",
-              "Book with a deposit, pay the rest later",
-            ].map((x) => (
-              <li key={x} className="flex gap-3">
-                <Check className="h-5 w-5 shrink-0 text-gold" strokeWidth={2} />
-                {x}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <div className="rounded-lg border border-white/15">
-          <div className="px-6 py-4 border-b border-white/15 text-[13px] text-white/60">
-            Example: a €{example} tour
-          </div>
-          <table className="w-full text-[15px]">
-            <tbody>
-              {rows.map((n) => (
-                <tr key={n} className="border-b border-white/10 last:border-0">
-                  <td className="px-6 py-4">
-                    {n} {n === 1 ? "guest" : "guests"}
-                  </td>
-                  <td className="px-6 py-4 text-white/70">€{example} total</td>
-                  <td className="px-6 py-4 text-right font-semibold">
-                    €{Math.round(example / n)} each
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-lg bg-white/15">
+          {rows.map((n) => (
+            <div key={n} className="bg-ink px-4 py-5 sm:py-6">
+              <p className="text-[13px] text-white/60">
+                {n} {n === 1 ? "guest" : "guests"}
+              </p>
+              <p className="mt-1 font-display text-[22px] sm:text-[26px] font-semibold text-white">
+                €{Math.round(example / n)}
+              </p>
+              <p className="text-[12px] text-white/50">each</p>
+            </div>
+          ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ============================== DESTINATIONS ============================== */
-
-function Destinations() {
-  const { tours } = Route.useLoaderData();
-  // Images come from the live tour catalogue, so they always match what
-  // the admin uploaded.
-  const find = (needle: string) =>
-    tours.find((t) => `${t.slug} ${t.categorySlug} ${t.title}`.toLowerCase().includes(needle));
-  const places = [
-    { name: "Zaanse Schans", note: "Working windmills · 20 min", key: "zaanse" },
-    { name: "Volendam & Marken", note: "Fishing villages · 30 min", key: "volendam" },
-    { name: "Keukenhof", note: "Tulip gardens · 40 min · spring", key: "keukenhof" },
-    { name: "Giethoorn", note: "Village of canals · 1 h 40", key: "giethoorn" },
-    { name: "Delft & The Hague", note: "Old town and the coast · 1 h", key: "delft" },
-    { name: "Kinderdijk", note: "UNESCO windmills · 1 h 15", key: "kinderdijk" },
-  ];
-  return (
-    <section className="container-x py-16 md:py-24">
-      <SectionHead
-        title="Where we go"
-        intro="All within an easy drive of Amsterdam. Combine two places in one day, or ask us for a route of your own."
-        link={{ to: "/destinations", label: "All destinations" }}
-      />
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10">
-        {places.map((p) => {
-          const tour = find(p.key);
-          const inner = (
-            <>
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-cloud">
-                <MediaImage
-                  src={tour?.image ?? null}
-                  alt={p.name}
-                  wrapperClassName="w-full h-full"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                />
-              </span>
-              <span className="mt-3 flex items-baseline justify-between gap-3">
-                <span className="font-display text-[16px] md:text-[19px] font-semibold text-ink group-hover:text-gold transition-colors">
-                  {p.name}
-                </span>
-                <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 text-ink/40 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-gold" />
-              </span>
-              <span className="mt-0.5 block text-[13px] text-body">{p.note}</span>
-            </>
-          );
-          const cls = "group block";
-          return tour ? (
-            <Link key={p.key} to="/tours/$slug" params={{ slug: tour.slug }} className={cls}>
-              {inner}
-            </Link>
-          ) : (
-            <Link key={p.key} to="/tours" className={cls}>
-              {inner}
-            </Link>
-          );
-        })}
       </div>
     </section>
   );
@@ -503,77 +400,31 @@ function Destinations() {
 
 function HowItWorks() {
   const steps = [
-    {
-      icon: Calendar,
-      t: "Choose a tour and date",
-      d: "See live availability and the full price for your group before you pay anything.",
-    },
-    {
-      icon: Check,
-      t: "Book with a deposit",
-      d: "Instant confirmation by email. Change or cancel for free up to 24 hours before.",
-    },
-    {
-      icon: MapPin,
-      t: "We pick you up",
-      d: "Your driver meets you at your hotel, Amsterdam Centraal or the cruise terminal.",
-    },
-  ];
-  const facts = [
-    { k: "Group size", v: `Private only, 1 to ${GROUP_MAX_GUESTS} guests` },
-    { k: "Languages", v: "English, Dutch" },
-    { k: "Pickup", v: "Hotels in Amsterdam, cruise terminal" },
-    { k: "Included", v: "Driver, fuel and parking" },
-    { k: "Cancellation", v: "Free up to 24 hours before" },
+    { icon: Calendar, t: "Pick a tour and date" },
+    { icon: Check, t: "Pay a 20% deposit" },
+    { icon: MapPin, t: "We pick you up" },
   ];
   return (
     <section className="bg-white border-y border-ink/10">
-      <div className="container-x py-16 md:py-24 grid lg:grid-cols-[1.1fr_1fr] gap-14">
-        <div>
-          <h2 className="font-display text-[28px] md:text-[36px] font-semibold text-ink leading-tight tracking-tight">
-            How it works
-          </h2>
-          <ol className="mt-10 space-y-8">
-            {steps.map((s) => (
-              <li key={s.t} className="flex gap-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink">
-                  <s.icon className="h-5 w-5" strokeWidth={1.75} />
+      <div className="container-x py-14 md:py-20">
+        <h2 className="font-display text-[28px] md:text-[36px] font-semibold text-ink leading-tight tracking-tight">
+          How it works
+        </h2>
+        <ol className="mt-8 grid sm:grid-cols-3 gap-4 md:gap-6">
+          {steps.map((s, i) => (
+            <li key={s.t} className="flex items-center gap-4 rounded-lg border border-ink/10 p-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                <s.icon className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+              <span>
+                <span className="block text-[12px] text-body">Step {i + 1}</span>
+                <span className="block font-display text-[17px] font-semibold text-ink leading-snug">
+                  {s.t}
                 </span>
-                <div>
-                  <h3 className="font-display text-[17px] font-semibold text-ink">{s.t}</h3>
-                  <p className="mt-1 text-[15px] text-body leading-relaxed">{s.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              to="/tours"
-              onClick={() => trackBookingCtaClick("home_about")}
-              className="inline-flex items-center h-12 px-7 rounded-md bg-ink text-white text-[14px] font-semibold hover:bg-gold transition-colors"
-            >
-              Book a day tour
-            </Link>
-            <Link
-              to="/about"
-              className="inline-flex items-center h-12 px-7 rounded-md border border-ink/15 text-ink text-[14px] font-semibold hover:border-ink/40 transition-colors"
-            >
-              About us
-            </Link>
-          </div>
-        </div>
-
-        <div>
-          <h3 className="font-display text-[17px] font-semibold text-ink">Good to know</h3>
-          <dl className="mt-4 divide-y divide-ink/10 border-y border-ink/10">
-            {facts.map((f) => (
-              <div key={f.k} className="grid grid-cols-[120px_1fr] gap-6 py-4">
-                <dt className="text-[14px] text-body">{f.k}</dt>
-                <dd className="text-[14px] text-ink">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -637,8 +488,7 @@ function ClosingCta() {
             Your day, your route.
           </h2>
           <p className="mt-4 max-w-md text-white/70 text-[16px] leading-relaxed">
-            Tell us what you would like to see and how much time you have. We reply within a few
-            hours with a route and one price for your group.
+            Tell us what you want to see. We send a route and one price.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <Link

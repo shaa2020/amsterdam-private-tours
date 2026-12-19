@@ -1,26 +1,10 @@
 import { ShieldCheck, RotateCcw, Wallet, Users } from "lucide-react";
 
 const ITEMS = [
-  {
-    Icon: ShieldCheck,
-    k: "Local Amsterdam operator",
-    v: "Registered local company, licensed and insured",
-  },
-  {
-    Icon: RotateCcw,
-    k: "Free cancellation",
-    v: "Full refund up to 24h before your tour",
-  },
-  {
-    Icon: Wallet,
-    k: "Book with 20% deposit",
-    v: "Pay the balance on the day of the tour",
-  },
-  {
-    Icon: Users,
-    k: "One price per group",
-    v: "Same price for 1 to 6 guests, never shared",
-  },
+  { Icon: ShieldCheck, k: "Licensed local operator" },
+  { Icon: RotateCcw, k: "Free cancellation 24h" },
+  { Icon: Wallet, k: "20% deposit to book" },
+  { Icon: Users, k: "One price per group" },
 ];
 
 /**
@@ -30,21 +14,14 @@ const ITEMS = [
 export function TrustStrip() {
   return (
     <section className="border-y border-ink/10 bg-white">
-      <div className="container-x py-7 md:py-9 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-7">
-        {ITEMS.map(({ Icon, k, v }) => (
-          <div key={k} className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold/10">
-              <Icon className="h-[18px] w-[18px] text-gold" strokeWidth={1.75} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display text-[13.5px] md:text-[15px] font-bold text-ink leading-tight">
-                {k}
-              </p>
-              <p className="text-[11.5px] md:text-[12px] text-body mt-1 leading-snug">{v}</p>
-            </div>
-          </div>
+      <ul className="container-x py-5 md:py-6 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4">
+        {ITEMS.map(({ Icon, k }) => (
+          <li key={k} className="flex items-center gap-2.5 min-w-0">
+            <Icon className="h-[18px] w-[18px] shrink-0 text-gold" strokeWidth={1.9} />
+            <span className="text-[13px] sm:text-[14px] font-semibold text-ink leading-tight">{k}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
