@@ -21,6 +21,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as KeukenhofTulipToursRouteImport } from './routes/keukenhof-tulip-tours'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PhotoCreditsRouteImport } from './routes/photo-credits'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -189,6 +190,11 @@ const KeukenhofTulipToursRoute = KeukenhofTulipToursRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoCreditsRoute = PhotoCreditsRouteImport.update({
+  id: '/photo-credits',
+  path: '/photo-credits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -755,6 +761,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
+  '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -877,6 +884,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
+  '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1000,6 +1008,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
+  '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1124,6 +1133,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/keukenhof-tulip-tours'
     | '/mcp'
+    | '/photo-credits'
     | '/privacy'
     | '/reviews'
     | '/robots.txt'
@@ -1246,6 +1256,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/keukenhof-tulip-tours'
     | '/mcp'
+    | '/photo-credits'
     | '/privacy'
     | '/reviews'
     | '/robots.txt'
@@ -1368,6 +1379,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/keukenhof-tulip-tours'
     | '/mcp'
+    | '/photo-credits'
     | '/privacy'
     | '/reviews'
     | '/robots.txt'
@@ -1491,6 +1503,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   KeukenhofTulipToursRoute: typeof KeukenhofTulipToursRoute
   McpRoute: typeof McpRoute
+  PhotoCreditsRoute: typeof PhotoCreditsRoute
   PrivacyRoute: typeof PrivacyRoute
   ReviewsRoute: typeof ReviewsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -1684,6 +1697,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-credits': {
+      id: '/photo-credits'
+      path: '/photo-credits'
+      fullPath: '/photo-credits'
+      preLoaderRoute: typeof PhotoCreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -2469,6 +2489,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   KeukenhofTulipToursRoute: KeukenhofTulipToursRoute,
   McpRoute: McpRoute,
+  PhotoCreditsRoute: PhotoCreditsRoute,
   PrivacyRoute: PrivacyRoute,
   ReviewsRoute: ReviewsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

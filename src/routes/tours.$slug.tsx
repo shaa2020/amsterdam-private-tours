@@ -243,7 +243,7 @@ function TourPage() {
               <span>/</span>
               <span className="text-white">{tour.category}</span>
             </nav>
-            <p className="eyebrow text-gold mb-3 animate-[fade-up_0.8s_var(--ease-out-expo)_both]">
+            <p className="eyebrow text-white/85 mb-3 animate-[fade-up_0.8s_var(--ease-out-expo)_both]">
               {tour.category} · {durationLabel}
             </p>
             <h1 className="font-display font-bold text-4xl md:text-6xl text-white max-w-3xl leading-[1.05] mb-5 animate-[fade-up_1s_var(--ease-out-expo)_both]">

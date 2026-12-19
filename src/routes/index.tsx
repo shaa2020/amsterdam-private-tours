@@ -124,13 +124,6 @@ function Hero() {
   const { fromPrice } = Route.useLoaderData();
   const { data: reviewSummary } = useReviewSummary();
 
-  const facts = [
-    { k: "From", v: fromPrice ? `€${fromPrice} / group` : "Group price" },
-    { k: "Group size", v: `1–${GROUP_MAX_GUESTS} guests` },
-    { k: "Pickup", v: "Hotel included" },
-    { k: "Cancellation", v: "Free up to 24h" },
-  ];
-
   // No hero photo uploaded yet: a light hero with the drawn panorama.
   if (settingsReady && usableSlides.length === 0) {
     return (
@@ -183,9 +176,9 @@ function Hero() {
   }
 
   return (
-    <section className="relative min-h-[600px] md:h-[720px] overflow-hidden bg-ink">
+    <section className="relative min-h-[620px] h-[88svh] max-h-[820px] overflow-hidden bg-ink">
       {settingsReady && <HeroSlideshow slides={usableSlides} activeIndex={activeSlide} />}
-      <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/45 to-ink/10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/35 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
 
       <div className="relative h-full container-x flex flex-col justify-end pt-[130px] pb-14 md:pb-20">
@@ -196,36 +189,32 @@ function Hero() {
           <h1 className="font-display text-white font-semibold leading-[1.05] tracking-tight text-[40px] sm:text-[52px] md:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:200ms]">
             See the Netherlands with your own driver.
           </h1>
-          <p className="mt-5 text-white/85 text-[16px] md:text-[18px] leading-relaxed max-w-xl animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:320ms]">
-            Windmills, fishing villages, tulip fields and old Dutch towns. We pick you up at your
-            hotel and drive at your pace. One price for your group of up to {GROUP_MAX_GUESTS}.
+          <p className="mt-5 text-white/85 text-[17px] md:text-[18px] leading-relaxed max-w-xl animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:320ms]">
+            Windmills, villages and tulip fields. Hotel pickup included.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:440ms]">
             <Link
               to="/tours"
               onClick={() => trackBookingCtaClick("home_hero")}
-              className="inline-flex items-center justify-center h-12 px-7 rounded-md bg-white text-ink text-[14px] font-semibold hover:bg-gold hover:text-white transition-colors"
+              className="group inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md bg-gold text-white text-[15px] font-semibold hover:bg-white hover:text-ink transition-colors"
             >
               View day tours
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <WhatsappInline
               location="home_hero"
               message={`Hi ${BRAND_NAME}! I'd like to ask about a private day tour.`}
-              className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-md border border-white/40 text-white text-[14px] font-semibold hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md border border-white/40 text-white text-[15px] font-semibold hover:bg-white/10 transition-colors"
             >
-              Ask a question on WhatsApp
+              Ask on WhatsApp
             </WhatsappInline>
           </div>
 
-          <dl className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 max-w-2xl border-t border-white/20 pt-6 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
-            {facts.map((f) => (
-              <div key={f.k}>
-                <dt className="text-[11px] uppercase tracking-wider text-white/55">{f.k}</dt>
-                <dd className="mt-1 text-[15px] text-white font-medium">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="mt-8 text-[14px] text-white/80 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
+            <span className="font-semibold text-white">{fromPrice ? `From €${fromPrice} per group` : "One price per group"}</span>
+            {" "}· up to {GROUP_MAX_GUESTS} guests · free cancellation 24h
+          </p>
 
           {reviewSummary && reviewSummary.count > 0 && (
             <Link
@@ -507,7 +496,7 @@ function ClosingCta() {
           </div>
         </div>
         <div className="relative min-h-[240px] lg:min-h-0" data-no-reveal>
-          <Artwork scene="kinderdijk" className="absolute inset-0 h-full w-full" />
+          <MediaImage src="/photos/zaanse-schans.jpg" alt="Windmills at Zaanse Schans" scene="kinderdijk" wrapperClassName="absolute inset-0" className="absolute inset-0 h-full w-full object-cover" />
         </div>
       </div>
     </section>
