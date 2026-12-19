@@ -176,28 +176,30 @@ function Hero() {
   }
 
   return (
-    <section className="relative min-h-[620px] h-[88svh] max-h-[820px] overflow-hidden bg-ink">
+    <section className="relative h-[84svh] min-h-[560px] max-h-[860px] md:h-[88svh] md:min-h-[620px] overflow-hidden bg-ink">
       {settingsReady && <HeroSlideshow slides={usableSlides} activeIndex={activeSlide} />}
-      <div className="absolute inset-0 bg-gradient-to-r from-ink/75 via-ink/35 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
+      {/* Mobile: dark from the bottom, where the text sits. Desktop: dark from the left. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/5 md:bg-gradient-to-r md:from-ink/75 md:via-ink/35 md:to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 hidden md:block bg-gradient-to-t from-ink/60 to-transparent" />
 
-      <div className="relative h-full container-x flex flex-col justify-end pt-[130px] pb-14 md:pb-20">
+      <div className="relative h-full container-x flex flex-col justify-end pt-[110px] pb-8 md:pb-20">
         <div className="max-w-2xl">
-          <p className="text-white/75 text-[13px] font-medium tracking-wide mb-4 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:100ms]">
-            Private day tours · from Amsterdam
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-white text-[12px] md:text-[13px] font-medium mb-5 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:100ms]">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+            Private day tours from Amsterdam
           </p>
-          <h1 className="font-display text-white font-semibold leading-[1.05] tracking-tight text-[40px] sm:text-[52px] md:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:200ms]">
+          <h1 className="font-display text-white font-semibold leading-[1.04] tracking-[-0.02em] text-[38px] sm:text-[52px] md:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:200ms]">
             See the Netherlands with your own driver.
           </h1>
-          <p className="mt-5 text-white/85 text-[17px] md:text-[18px] leading-relaxed max-w-xl animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:320ms]">
+          <p className="mt-4 md:mt-5 text-white/80 text-[16px] md:text-[18px] leading-relaxed max-w-xl animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:320ms]">
             Windmills, villages and tulip fields. Hotel pickup included.
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:440ms]">
+          <div className="mt-7 md:mt-8 flex gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:440ms]">
             <Link
               to="/tours"
               onClick={() => trackBookingCtaClick("home_hero")}
-              className="group inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md bg-gold text-white text-[15px] font-semibold hover:bg-white hover:text-ink transition-colors"
+              className="group flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-[54px] px-7 rounded-full bg-gold text-white text-[15px] font-semibold shadow-[0_12px_30px_-12px_rgba(215,25,32,0.8)] hover:bg-white hover:text-ink transition-colors"
             >
               View day tours
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -205,21 +207,22 @@ function Hero() {
             <WhatsappInline
               location="home_hero"
               message={`Hi ${BRAND_NAME}! I'd like to ask about a private day tour.`}
-              className="inline-flex items-center justify-center gap-2 h-[52px] px-7 rounded-md border border-white/40 text-white text-[15px] font-semibold hover:bg-white/10 transition-colors"
+              className="inline-flex shrink-0 items-center justify-center gap-2 h-[54px] w-[54px] sm:w-auto sm:px-7 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-white text-[15px] font-semibold hover:bg-white/20 transition-colors [&>svg]:h-5 [&>svg]:w-5"
             >
-              Ask on WhatsApp
+              <span className="hidden sm:inline">Ask on WhatsApp</span>
             </WhatsappInline>
           </div>
 
-          <p className="mt-8 text-[14px] text-white/80 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
+          <div className="mt-6 md:mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] md:text-[14px] text-white/75 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
             <span className="font-semibold text-white">{fromPrice ? `From €${fromPrice} per group` : "One price per group"}</span>
-            {" "}· up to {GROUP_MAX_GUESTS} guests · free cancellation 24h
-          </p>
+            <span className="h-1 w-1 rounded-full bg-white/40" />
+            <span>Up to {GROUP_MAX_GUESTS} guests</span>
+          </div>
 
           {reviewSummary && reviewSummary.count > 0 && (
             <Link
               to="/reviews"
-              className="mt-6 inline-flex items-center gap-2.5 text-white/85 hover:text-white"
+              className="mt-5 inline-flex items-center gap-2.5 text-white/85 hover:text-white"
             >
               <StarRating value={reviewSummary.average} readOnly size={14} />
               <span className="text-[13px]">
@@ -229,6 +232,24 @@ function Hero() {
             </Link>
           )}
         </div>
+
+        {usableSlides.length > 1 && (
+          <div className="mt-8 md:mt-10 flex items-center gap-3" aria-hidden="true">
+            <div className="flex gap-1.5">
+              {usableSlides.map((s, i) => (
+                <span key={i} className="relative h-[3px] w-8 md:w-10 overflow-hidden rounded-full bg-white/25">
+                  <span
+                    key={`${i}-${activeSlide}`}
+                    className={`absolute inset-y-0 left-0 bg-white ${
+                      i === activeSlide ? "animate-[hero-progress_5.5s_linear_both]" : i < activeSlide ? "w-full" : "w-0"
+                    }`}
+                  />
+                </span>
+              ))}
+            </div>
+            <span className="text-[12px] text-white/70">{usableSlides[activeSlide]?.label}</span>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -246,7 +267,7 @@ function SectionHead({
   link?: { to: "/tours" | "/journal" | "/destinations"; label: string };
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+    <div className="flex flex-wrap items-end justify-between gap-4 mb-6 md:mb-10">
       <div className="max-w-2xl">
         <h2 className="font-display text-[28px] md:text-[36px] font-semibold text-ink leading-tight tracking-tight">
           {title}
@@ -271,7 +292,7 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
   const dayTours = tours.filter((t) => !isTransfer(t));
 
   return (
-    <section className="container-x py-16 md:py-24">
+    <section className="container-x py-12 md:py-24">
       <SectionHead title="Day tours" link={{ to: "/tours", label: "All tours" }} />
 
       {offerBar.enabled && offerBar.code && (
@@ -281,11 +302,14 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
         </p>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+      <div className="-mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6 sm:gap-y-12 sm:overflow-visible">
         {dayTours.slice(0, 6).map((t) => (
-          <TourCardHome key={t.slug} tour={t} onBook={() => onBook(t)} />
+          <div key={t.slug} className="snap-start shrink-0 w-[80%] sm:w-auto">
+            <TourCardHome tour={t} onBook={() => onBook(t)} />
+          </div>
         ))}
       </div>
+      <p className="mt-4 text-[12px] text-body sm:hidden">Swipe to see more tours →</p>
     </section>
   );
 }
@@ -297,7 +321,7 @@ function TourCardHome({ tour, onBook }: { tour: Tour; onBook: () => void }) {
       <Link
         to="/tours/$slug"
         params={{ slug: tour.slug }}
-        className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-cloud"
+        className="relative block aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-xl sm:rounded-lg bg-cloud"
       >
         <MediaImage
           src={tour.image}
@@ -359,7 +383,7 @@ function GroupPrice() {
   ];
   return (
     <section className="bg-ink text-white">
-      <div className="container-x py-16 md:py-20 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="container-x py-14 md:py-20 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <div>
           <h2 className="font-display text-[28px] md:text-[36px] font-semibold leading-tight tracking-tight text-white">
             One price for your private group.
@@ -370,12 +394,12 @@ function GroupPrice() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/15">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/15">
           {vehicles.map((v) => (
-            <div key={v.size} className="bg-ink px-6 py-6">
+            <div key={v.size} className="bg-ink px-4 py-5 sm:px-6 sm:py-6">
               <p className="text-[13px] text-white/60">{v.car}</p>
               <p className="mt-1 text-[17px] font-semibold text-white">{v.size}</p>
-              <p className="mt-4 font-display text-[30px] font-semibold text-white">
+              <p className="mt-3 sm:mt-4 font-display text-[22px] sm:text-[30px] font-semibold text-white leading-tight">
                 {fromPrice ? `from €${fromPrice}` : "Group price"}
               </p>
               <p className="text-[12px] text-white/50">total for the group</p>

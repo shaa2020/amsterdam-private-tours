@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { priceUnitShort } from "@/lib/pricing";
+import { priceUnitShort, GROUP_MAX_GUESTS } from "@/lib/pricing";
+import { Clock, Users } from "lucide-react";
 import { TourCard } from "@/components/site/TourCard";
 import { Nav } from "@/components/site/Nav";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -221,7 +222,7 @@ function TourPage() {
       <PromoSlot placement="tour_page" tourSlug={tour.slug} />
 
       {/* Hero */}
-      <section className="relative h-[70vh] min-h-[480px] overflow-hidden bg-ink">
+      <section className="relative h-[62svh] min-h-[440px] md:h-[70vh] md:min-h-[480px] overflow-hidden bg-ink">
         <MediaImage
           src={tour.image}
           alt={tour.title}
@@ -232,32 +233,37 @@ function TourPage() {
           tone="dark"
         />
         <div
-          className={`absolute inset-0 bg-gradient-to-t ${tour.image ? "from-ink/85 via-ink/30 to-ink/40" : "from-ink/80 via-ink/10 to-transparent"}`}
+          className={`absolute inset-0 bg-gradient-to-t ${tour.image ? "from-ink/90 via-ink/30 to-ink/30" : "from-ink/80 via-ink/10 to-transparent"}`}
         />
-        <div className="absolute inset-0 flex items-end pb-16 md:pb-20">
+        <div className="absolute inset-0 flex items-end pb-8 md:pb-20">
           <div className="container-x w-full text-white">
-            <nav className="flex items-center gap-2 text-[12px] text-white/70 mb-4 animate-[fade-up_0.7s_var(--ease-out-expo)_both]">
+            <nav className="hidden md:flex items-center gap-2 text-[12px] text-white/70 mb-4 animate-[fade-up_0.7s_var(--ease-out-expo)_both]">
               <Link to="/" className="hover:text-gold">Home</Link>
               <span>/</span>
               <Link to="/tours" className="hover:text-gold">Tours</Link>
               <span>/</span>
               <span className="text-white">{tour.category}</span>
             </nav>
-            <p className="eyebrow text-white/85 mb-3 animate-[fade-up_0.8s_var(--ease-out-expo)_both]">
-              {tour.category} · {durationLabel}
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 text-[12px] font-medium text-white mb-4 animate-[fade-up_0.8s_var(--ease-out-expo)_both]">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              {tour.category}
             </p>
-            <h1 className="font-display font-bold text-4xl md:text-6xl text-white max-w-3xl leading-[1.05] mb-5 animate-[fade-up_1s_var(--ease-out-expo)_both]">
+            <h1 className="font-display font-bold text-[36px] leading-[1.05] md:text-6xl text-white max-w-3xl mb-4 md:mb-5 animate-[fade-up_1s_var(--ease-out-expo)_both]">
               {tour.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-5 text-sm text-white/85 animate-[fade-up_1.1s_var(--ease-out-expo)_both]">
-              <span className="flex items-center gap-1.5">
-                <StarRating value={reviewStats.count ? reviewStats.average : 5} readOnly size={14} />
-                {reviewStats.count > 0
-                  ? <>{reviewStats.average.toFixed(1)} ({reviewStats.count} review{reviewStats.count === 1 ? "" : "s"})</>
-                  : <>New tour · be the first to review</>}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-white/85 animate-[fade-up_1.1s_var(--ease-out-expo)_both]">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4" strokeWidth={1.75} /> {durationLabel}
               </span>
-              {tour.tagline && <span className="flex items-center gap-1.5">📍 {tour.tagline}</span>}
-              <span className="flex items-center gap-1.5">⏱ {durationLabel}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="h-4 w-4" strokeWidth={1.75} /> Up to {GROUP_MAX_GUESTS} guests
+              </span>
+              {reviewStats.count > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <StarRating value={reviewStats.average} readOnly size={14} />
+                  {reviewStats.average.toFixed(1)} ({reviewStats.count})
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -278,7 +284,7 @@ function TourPage() {
             )}
           </div>
 
-          {options.length > 0 && (
+          {options.length > 1 && (
             <div>
               <p className="eyebrow text-gold mb-3">Durations</p>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink mb-6">
@@ -401,9 +407,8 @@ function TourPage() {
       {/* Mobile sticky book bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-border shadow-[0_-8px_20px_rgba(10,10,10,0.08)] px-4 py-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-body leading-none mb-1">{tour.perPersonPricing ? "From / person" : "From / group"}</p>
           <div className="flex items-baseline gap-2">
-            <p className="font-display font-bold text-2xl text-gold leading-none">€{pricing.current}</p>
+            <p className="font-display font-bold text-[24px] text-ink leading-none">€{pricing.current}</p>
             {pricing.onSale && (
               <p className="text-sm text-body/60 line-through leading-none">€{pricing.original}</p>
             )}
@@ -412,9 +417,9 @@ function TourPage() {
         </div>
         <button
           onClick={() => { trackBookingCtaClick("tour_detail_mobile_bar", tour); setSheetOpen(true); }}
-          className="flex-1 max-w-[220px] bg-gold text-white py-3.5 rounded-full text-[12px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(215,25,32,0.35)]"
+          className="flex-1 max-w-[220px] h-[52px] bg-gold text-white rounded-full text-[15px] font-semibold hover:bg-ink transition shadow-[0_10px_24px_-10px_rgba(215,25,32,0.8)]"
         >
-          Check Availability →
+          Check availability
         </button>
       </div>
 

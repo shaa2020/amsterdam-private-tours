@@ -53,6 +53,10 @@
   --animate-scale-in: scale-in 1.4s var(--ease-out-expo) both;
   --animate-fade-in: fade-in 0.8s var(--ease-out-expo) both;
 
+  @keyframes hero-progress {
+    0% { width: 0; }
+    100% { width: 100%; }
+  }
   @keyframes fade-up {
     0% { opacity: 0; transform: translateY(24px); }
     100% { opacity: 1; transform: translateY(0); }
