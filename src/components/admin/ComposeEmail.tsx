@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { sendDirectEmail, SEND_FROM } from "@/lib/direct-email.functions";
 import { SITE_DOMAIN } from "@/config/site";
 
-export type ComposeDraft = { to?: string; subject?: string; message?: string };
+export type ComposeDraft = { to?: string; subject?: string; message?: string; quote?: string };
 
 /** "Write email" window: sends from info@ (or bookings@ / hello@) in the branded layout. */
 export function ComposeEmail({
@@ -38,7 +38,7 @@ export function ComposeEmail({
     e.preventDefault();
     setBusy(true);
     try {
-      const r = await send({ data: { to, subject, message, from } });
+      const r = await send({ data: { to, subject, message, from, quote: draft?.quote } });
       toast.success(`Sent from ${r.from}`);
       onOpenChange(false);
       onSent?.();
@@ -58,7 +58,7 @@ export function ComposeEmail({
         <DialogHeader>
           <DialogTitle>Write email</DialogTitle>
           <DialogDescription>
-            Sent with your logo and company details. Replies arrive in your Gmail.
+            Sent as a branded letter with your logo and signature. Replies arrive in your Gmail.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
@@ -83,6 +83,10 @@ export function ComposeEmail({
           <label className="block">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Message</span>
             <textarea required rows={9} value={message} onChange={(e) => setMessage(e.target.value)} className={`${field} mt-1 resize-y`} />
+            <span className="mt-1 block text-xs text-muted-foreground">
+              Your signature (The QUE Holland team, website and email) is added automatically.
+              {draft?.quote ? " Their original message is shown below yours." : ""}
+            </span>
           </label>
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => onOpenChange(false)} className="rounded-full border border-border px-4 py-2 text-sm">

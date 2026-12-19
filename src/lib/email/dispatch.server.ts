@@ -168,6 +168,8 @@ export async function sendBrandedEmail(
     replyTo?: string | null;
     /** Sender mailbox on the site domain (e.g. info@…); defaults by label. */
     fromAddress?: string | null;
+    /** Earlier message quoted under a personal email. */
+    quote?: string | null;
   },
 ) {
   const to = input.to.trim().toLowerCase();
@@ -206,6 +208,8 @@ export async function sendBrandedEmail(
   const element = React.createElement(BookingNotice, {
     audience: label === "owner_alert" ? "team" : label === "password_reset" || label === "team_invite" ? "account" : "guest",
     eyebrow: EYEBROWS[label],
+    variant: label === "direct_message" ? "letter" : "notice",
+    quote: input.quote || undefined,
     whatsappUrl: wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : undefined,
     legalLine: isPlaceholder(LEGAL_LINE) ? undefined : LEGAL_LINE,
     brandName: input.brandName || SITE_NAME,

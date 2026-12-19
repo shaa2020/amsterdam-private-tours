@@ -20,6 +20,7 @@ export const sendDirectEmail = createServerFn({ method: "POST" })
         subject: z.string().trim().min(1).max(200),
         message: z.string().trim().min(1).max(10000),
         from: z.enum(SEND_FROM).default("info"),
+        quote: z.string().max(5000).optional(),
       })
       .parse(d),
   )
@@ -37,6 +38,7 @@ export const sendDirectEmail = createServerFn({ method: "POST" })
       intro: data.message,
       fromAddress: mailbox,
       replyTo: mailbox,
+      quote: data.quote || null,
     });
     if (!res.sent) throw new Error("This address has unsubscribed from our emails.");
     return { ok: true, from: mailbox };

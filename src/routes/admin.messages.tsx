@@ -78,7 +78,8 @@ function MessagesInbox() {
     setDraft({
       to: m.email,
       subject: m.subject ? `Re: ${m.subject}` : `Re: your message to ${BRAND_NAME}`,
-      message: `Hi ${m.name},\n\nThanks for reaching out.\n\n\n\nKind regards,\n${BRAND_NAME}\n\n---\nYour message:\n${m.message}`,
+      message: `Hi ${m.name},\n\nThanks for reaching out.\n\n\n\nKind regards,`,
+      quote: m.message,
     });
     setComposeOpen(true);
     if (m.status === "new") void updateStatus(m.id, "read", true);

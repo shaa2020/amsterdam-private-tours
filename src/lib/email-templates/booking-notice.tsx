@@ -35,6 +35,11 @@ export interface BookingNoticeProps {
   eyebrow?: string;
   /** "guest" mails carry help and footer links; "team" mails are internal alerts. */
   audience?: "guest" | "team" | "account";
+  /** "letter" = a personal email: no title badge, signature block, optional quote. */
+  variant?: "notice" | "letter";
+  /** Earlier message shown under a letter (when replying). */
+  quote?: string;
+  quoteLabel?: string;
 }
 
 /* Brand: black, red and white. Inline styles only: email clients ignore <style>. */
@@ -87,9 +92,17 @@ const paragraphs = (text: string) =>
     .filter(Boolean)
     .map((block, i) => (
       <Text key={i} style={p}>
-        {block}
+        {block.split("\n").map((line, j, all) => (
+          <React.Fragment key={j}>
+            {line}
+            {j < all.length - 1 ? <br /> : null}
+          </React.Fragment>
+        ))}
       </Text>
     ));
+
+/* Three short promises shown under guest emails. */
+const PROMISES = ["Private car, up to 6 guests", "One price for your group", "Free cancellation up to 24h"];
 
 const BookingNotice = ({
   brandName = BRAND_NAME,
@@ -107,7 +120,11 @@ const BookingNotice = ({
   legalLine,
   eyebrow,
   audience = "guest",
+  variant = "notice",
+  quote,
+  quoteLabel = "Your message",
 }: BookingNoticeProps) => {
+  const letter = variant === "letter";
   const ref = rows.find((r) => /reference/i.test(r.label));
   const detailRows = rows.filter((r) => r !== ref);
   const guest = audience === "guest";
@@ -140,8 +157,8 @@ const BookingNotice = ({
 
           {/* Body */}
           <Section style={card}>
-            {eyebrow ? <Text style={eyebrowStyle}>{eyebrow}</Text> : null}
-            <Heading style={h1}>{heading}</Heading>
+            {eyebrow && !letter ? <Text style={eyebrowStyle}>{eyebrow}</Text> : null}
+            {letter ? null : <Heading style={h1}>{heading}</Heading>}
             {intro ? paragraphs(intro) : null}
 
             {rows.length > 0 ? (
@@ -198,7 +215,38 @@ const BookingNotice = ({
 
             {outro ? paragraphs(outro) : null}
 
-            {guest ? (
+            {letter ? (
+              <Section style={{ margin: "26px 0 0" }}>
+                <Img src={`${SITE_URL}/email/logo-black.png`} width="58" height="39" alt={brandName} style={{ display: "block", margin: "0 0 12px" }} />
+                <Text style={{ ...p, margin: "0 0 2px", fontWeight: 700, color: INK }}>The {brandName} team</Text>
+                <Text style={{ ...small, margin: "0 0 2px" }}>Private day tours from Amsterdam by car</Text>
+                <Text style={{ ...small, margin: 0 }}>
+                  <Link href={SITE_URL} style={{ color: RED, fontWeight: 600, textDecoration: "none" }}>
+                    {SITE_URL.replace(/^https?:\/\//, "")}
+                  </Link>
+                  {contactEmail ? `  ·  ${contactEmail}` : ""}
+                  {contactPhone ? `  ·  ${contactPhone}` : ""}
+                </Text>
+              </Section>
+            ) : null}
+
+            {letter && quote ? (
+              <Section style={{ margin: "26px 0 0", borderLeft: `3px solid ${LINE}`, padding: "2px 0 2px 16px" }}>
+                <Text style={{ ...small, margin: "0 0 6px", textTransform: "uppercase", letterSpacing: "1px", fontSize: "11px" }}>
+                  {quoteLabel}
+                </Text>
+                <Text style={{ ...small, fontSize: "13px", lineHeight: "20px", margin: 0 }}>
+                  {quote.split("\n").map((line, j, all) => (
+                    <React.Fragment key={j}>
+                      {line}
+                      {j < all.length - 1 ? <br /> : null}
+                    </React.Fragment>
+                  ))}
+                </Text>
+              </Section>
+            ) : null}
+
+            {guest && !letter ? (
               <Section style={helpBox}>
                 <Text style={{ ...p, fontWeight: 700, color: INK, margin: "0 0 4px" }}>Questions about your day?</Text>
                 <Text style={{ ...p, fontSize: "14px", margin: 0 }}>
@@ -216,6 +264,19 @@ const BookingNotice = ({
               </Section>
             ) : null}
           </Section>
+
+          {guest ? (
+            <Section style={{ padding: "18px 8px 0" }}>
+              <Row>
+                {PROMISES.map((t) => (
+                  <Column key={t} align="center" style={{ width: "33%", verticalAlign: "top", padding: "0 4px" }}>
+                    <Text style={{ margin: "0 0 4px", color: RED, fontSize: "14px", lineHeight: "14px" }}>●</Text>
+                    <Text style={{ ...small, color: INK, fontWeight: 600, fontSize: "11.5px", lineHeight: "16px", margin: 0 }}>{t}</Text>
+                  </Column>
+                ))}
+              </Row>
+            </Section>
+          ) : null}
 
           {/* Footer */}
           <Section style={{ padding: "26px 16px 8px", textAlign: "center" as const }}>
