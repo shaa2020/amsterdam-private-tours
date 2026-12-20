@@ -134,6 +134,25 @@ function pageCacheKey(request: Request): Request | null {
 
 type WaitCtx = { waitUntil?: (p: Promise<unknown>) => void };
 
+/** Let background work finish after the response has been sent. */
+async function keepAlive(request: Request, ctx: unknown, work: Promise<unknown>) {
+  // The server wrapper puts waitUntil on the request itself.
+  const fromRequest = (request as unknown as WaitCtx).waitUntil;
+  if (typeof fromRequest === "function") return fromRequest(work);
+  const own = (ctx as WaitCtx | undefined)?.waitUntil;
+  if (own) return own.call(ctx, work);
+  try {
+    const specifier = "cloudflare:workers";
+    const mod = (await import(/* @vite-ignore */ specifier)) as unknown as {
+      waitUntil?: (p: Promise<unknown>) => void;
+    };
+    if (mod.waitUntil) return mod.waitUntil(work);
+  } catch {
+    /* not running on Cloudflare (local dev) */
+  }
+  console.warn("background refresh skipped: no waitUntil");
+}
+
 async function renderAndStore(
   request: Request,
   key: Request,
@@ -187,9 +206,7 @@ async function servePage(
         if (r.headers.get("x-page-cache") !== "MISS") console.warn("page refresh not stored", key.url, r.status);
       })
       .catch((e) => console.error("page refresh failed", key.url, e));
-    const wait = (ctx as WaitCtx | undefined)?.waitUntil;
-    if (wait) wait.call(ctx, refresh);
-    else console.warn("no waitUntil on ctx");
+    await keepAlive(request, ctx, refresh);
   }
   const headers = new Headers(hit.headers);
   headers.set("cache-control", "public, max-age=0, must-revalidate");
