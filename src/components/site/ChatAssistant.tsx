@@ -41,6 +41,34 @@ export function ChatAssistant() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const selfRef = useRef<HTMLDivElement>(null);
+  const [lift, setLift] = useState(0);
+
+  // Sit above whatever bar is fixed to the bottom of the screen (book bars,
+  // offer strips) on any page, so the bubble never covers a button.
+  useEffect(() => {
+    const measure = () => {
+      let h = 0;
+      const vh = window.innerHeight;
+      document.querySelectorAll<HTMLElement>(".fixed, .sticky, #tt24-bottom-stack").forEach((el) => {
+        if (selfRef.current?.contains(el)) return;
+        const cs = getComputedStyle(el);
+        if (cs.position !== "fixed" && cs.position !== "sticky") return;
+        if (cs.display === "none" || cs.visibility === "hidden") return;
+        const r = el.getBoundingClientRect();
+        if (r.height <= 0 || r.height > vh * 0.4 || r.width < window.innerWidth * 0.5) return;
+        if (r.bottom >= vh - 2) h = Math.max(h, vh - r.top);
+      });
+      setLift(Math.round(h));
+    };
+    measure();
+    const t = window.setInterval(measure, 1200);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, [path]);
 
   useEffect(() => {
     try {
@@ -81,10 +109,10 @@ export function ChatAssistant() {
     }
   };
 
-  const bottom = "calc(var(--tt24-sticky-bar, 0px) + var(--tt24-bottom-stack, 0px) + 16px)";
+  const bottom = `${lift + 12}px`;
 
   return (
-    <>
+    <div ref={selfRef}>
       {open ? (
         <div
           role="dialog"
@@ -178,12 +206,12 @@ export function ChatAssistant() {
           onClick={() => setOpen(true)}
           aria-label="Ask us a question"
           style={{ bottom }}
-          className="fixed right-4 lg:right-24 z-40 h-12 pl-4 pr-5 rounded-full bg-gold text-white flex items-center gap-2 shadow-[0_10px_30px_rgba(10,10,10,0.28)] hover:scale-105 transition-transform duration-300 text-[13px] font-semibold"
+          className="fixed right-4 lg:right-24 z-40 h-12 pl-4 pr-5 transition-[bottom] duration-300 rounded-full bg-gold text-white flex items-center gap-2 shadow-[0_10px_30px_rgba(10,10,10,0.28)] hover:scale-105 transition-transform duration-300 text-[13px] font-semibold"
         >
           <MessageCircle className="w-5 h-5" />
           <span className="hidden sm:inline">Ask us</span>
         </button>
       ) : null}
-    </>
+    </div>
   );
 }
