@@ -4,6 +4,8 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // Free Workers Logs, so errors can be looked up in the dashboard.
+  "observability": { "enabled": true },
   // Public values only. Secrets are added in Cloudflare (Settings → Variables and secrets).
   "vars": {
     "SUPABASE_URL": "https://neezvtlvsyvqsitvsccu.supabase.co",
