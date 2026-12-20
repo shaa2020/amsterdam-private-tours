@@ -209,7 +209,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           addonNote,
           discountCode ? `Promo code ${discountCode} applied (−€${(discountCents / 100).toFixed(2)})` : null,
           depositNote,
-          data.notes,
+          // The booking panel also sends its pickup summary as a note; it is
+          // already recorded above, so keep only real guest messages.
+          data.notes && !/^(Meetup point|Hotel pickup) — /.test(data.notes) ? data.notes : null,
         ]
           .filter(Boolean)
           .join("\n\n") || null,

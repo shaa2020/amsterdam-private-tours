@@ -1,0 +1,5 @@
+-- Visitors (anon) may read site_settings except private columns.
+-- (Applied earlier to the live database; kept here as a record.)
+-- See the live grants: owner_notification_email, calendar_feed_token,
+-- last_daily_brief_on, last_weekly_report_on and commission_rate_percent
+-- are not granted to anon.

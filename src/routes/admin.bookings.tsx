@@ -35,6 +35,7 @@ import { BookingOpsPanel } from "@/components/admin/BookingOpsPanel";
 import { BookingsCalendar } from "@/components/admin/BookingsCalendar";
 import { GuestMessageHistory } from "@/components/admin/GuestMessages";
 import { BookingActions } from "@/components/admin/BookingActions";
+import { BookingSummary } from "@/components/admin/BookingSummary";
 import { ChevronDown } from "lucide-react";
 import {
   buildLedger,
@@ -90,9 +91,18 @@ const CAT_LABEL: Record<string, string> = {
 };
 const CAT_ORDER = ["vehicle", "duration", "destination", "addon"];
 
-const STATUSES = ["new", "quoted", "confirmed", "done", "archived"] as const;
+const STATUSES = ["new", "quoted", "confirmed", "done", "cancelled", "archived"] as const;
+const STATUS_LABEL: Record<string, string> = {
+  new: "Request · needs reply",
+  quoted: "Offer sent",
+  confirmed: "Confirmed",
+  done: "Tour done",
+  cancelled: "Cancelled",
+  archived: "Archived",
+};
 
 const SECTIONS = [
+  { id: "requests", label: "Needs reply" },
   { id: "today", label: "Today" },
   { id: "upcoming", label: "Upcoming" },
   { id: "payment_due", label: "Payment due" },
@@ -124,6 +134,8 @@ function BookingsInbox() {
   const [dateTo, setDateTo] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showPay, setShowPay] = useState<Record<string, boolean>>({});
+  const [manageOpen, setManageOpen] = useState<Record<string, boolean>>({});
+  const [showFilters, setShowFilters] = useState(false);
   const [editGuests, setEditGuests] = useState<number | "">("");
   const [editAmount, setEditAmount] = useState<number | "">("");
   const [editNote, setEditNote] = useState("");
@@ -215,6 +227,7 @@ function BookingsInbox() {
     const l = ledgers[b.id];
     if (!l) return id === "all";
     if (id === "all") return true;
+    if (id === "requests") return (b.status === "new" || b.status === "quoted") && l.tourStage !== "cancelled";
     if (id === "payment_due")
       return l.dueCents > 0 && l.tourStage !== "cancelled" && l.section !== "history";
     return l.section === id;
@@ -258,7 +271,8 @@ function BookingsInbox() {
   useEffect(() => {
     if (autoSectionDone || bookings.length === 0) return;
     setAutoSectionDone(true);
-    if ((counts.today ?? 0) === 0) setSection("upcoming");
+    if ((counts.requests ?? 0) > 0) setSection("requests");
+    else if ((counts.today ?? 0) === 0) setSection("upcoming");
   }, [autoSectionDone, bookings.length, counts.today]);
 
   const exportCsv = () => {
@@ -502,93 +516,112 @@ function BookingsInbox() {
         }}
       />
 
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <div className="flex flex-wrap gap-2 mb-3">
-        {(
-          [
-            { id: "all", label: "All sources", count: bookings.length },
-            { id: "custom", label: "Custom tour requests", count: customCount },
-            { id: "standard", label: "Standard tours", count: bookings.length - customCount },
-          ] as const
-        ).map((opt) => (
-          <button
-            key={opt.id}
-            onClick={() => setSourceFilter(opt.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-              sourceFilter === opt.id
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-foreground"
-            }`}
-          >
-            {opt.label} <span className="opacity-70">({opt.count})</span>
-          </button>
-        ))}
-      </div>
+      <div className="mb-5 space-y-3">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">
+          {SECTIONS.map((s) => {
+            const n = counts[s.id] ?? 0;
+            const active = section === s.id;
+            const urgent = s.id === "requests" && n > 0;
+            return (
+              <button
+                key={s.id}
+                onClick={() => setSection(s.id)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition ${
+                  active
+                    ? "bg-foreground text-background border-foreground"
+                    : "bg-card text-foreground border-border hover:border-foreground"
+                }`}
+              >
+                {s.label}
+                <span
+                  className={`min-w-5 rounded-full px-1.5 text-[11px] leading-5 ${
+                    urgent ? "bg-primary text-primary-foreground" : active ? "bg-background/20" : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {n}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setSection(s.id)}
-            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-              section === s.id
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-card text-foreground border-border hover:border-primary"
-            }`}
-          >
-            {s.label} <span className="opacity-70">({counts[s.id] ?? 0})</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name, email, phone or tour…"
-          className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
-        />
         <div className="flex gap-2">
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="hidden sm:inline">From</span>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-md border border-border bg-background px-2 py-2 text-sm"
-            />
-          </label>
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="hidden sm:inline">To</span>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-md border border-border bg-background px-2 py-2 text-sm"
-            />
-          </label>
-          {(search || dateFrom || dateTo) && (
-            <button
-              onClick={() => {
-                setSearch("");
-                setDateFrom("");
-                setDateTo("");
-              }}
-              className="rounded-md border border-border px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
-            >
-              Clear
-            </button>
-          )}
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, phone, email, tour or reference"
+            className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary"
+          />
           <button
-            onClick={exportCsv}
-            disabled={filtered.length === 0}
-            className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className={`shrink-0 rounded-lg border px-3 text-sm font-semibold ${
+              showFilters || dateFrom || dateTo || sourceFilter !== "all"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card"
+            }`}
           >
-            Export CSV ({filtered.length})
+            Filters
           </button>
         </div>
-      </div>
+
+        {showFilters && (
+          <div className="grid gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-[1fr_1fr_1fr_auto] animate-fade-in">
+            <label className="text-xs text-muted-foreground">
+              Tour date from
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-2 text-sm text-foreground"
+              />
+            </label>
+            <label className="text-xs text-muted-foreground">
+              Tour date to
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-2 text-sm text-foreground"
+              />
+            </label>
+            <label className="text-xs text-muted-foreground">
+              Type
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value as typeof sourceFilter)}
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-2 text-sm text-foreground"
+              >
+                <option value="all">All bookings ({bookings.length})</option>
+                <option value="standard">Tours ({bookings.length - customCount})</option>
+                <option value="custom">Custom requests ({customCount})</option>
+              </select>
+            </label>
+            <div className="flex items-end gap-2">
+              {(search || dateFrom || dateTo || sourceFilter !== "all") && (
+                <button
+                  onClick={() => {
+                    setSearch("");
+                    setDateFrom("");
+                    setDateTo("");
+                    setSourceFilter("all");
+                  }}
+                  className="rounded-md border border-border px-3 py-2 text-xs font-semibold"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                onClick={exportCsv}
+                disabled={filtered.length === 0}
+                className="rounded-md border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50"
+              >
+                Download list (CSV)
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
@@ -604,117 +637,23 @@ function BookingsInbox() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           {filtered.map((b) => (
             <article
               key={b.id}
               id={`booking-${b.id}`}
-              className="scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5 hover:shadow-[0_10px_30px_rgba(30,58,95,0.06)] transition-shadow"
+              className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(10,10,10,0.04)] hover:shadow-[0_10px_30px_rgba(10,10,10,0.07)] transition-shadow"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display text-xl">{b.customer_name}</h3>
-                    {ledgers[b.id] && (
-                      <>
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${tourStageClass(ledgers[b.id].tourStage)}`}
-                        >
-                          {TOUR_STAGE_LABEL[ledgers[b.id].tourStage]}
-                        </span>
-                        <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${paymentStateClass(ledgers[b.id].paymentState)}`}
-                        >
-                          {PAYMENT_STATE_LABEL[ledgers[b.id].paymentState]}
-                        </span>
-                      </>
-                    )}
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusBadge(b.status)}`}
-                    >
-                      {b.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {b.tour_title || "Custom inquiry"}
-                    {b.travel_date
-                      ? ` · ${new Date(b.travel_date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
-                      : ""}
-                    {b.travel_time ? ` · ${String(b.travel_time).slice(0, 5)}` : ""}
-                  </p>
-                  <button
-                    type="button"
-                    title="Click to copy the booking reference"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(b.booking_reference || b.id);
-                      toast.success("Booking reference copied");
-                    }}
-                    className="mt-1 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {b.booking_reference || `Ref #${b.id.slice(0, 8).toUpperCase()}`}
-                  </button>
-                </div>
-                {ledgers[b.id] && ledgers[b.id].totalCents > 0 && (
-                  <div className="text-right">
-                    <p className="font-display text-2xl text-primary tabular-nums">
-                      {euro(ledgers[b.id].totalCents)}
-                    </p>
-                    <p className="text-[11px] tabular-nums text-muted-foreground">
-                      {euro(ledgers[b.id].paidCents)} paid
-                      {ledgers[b.id].dueCents > 0 && (
-                        <span className="font-semibold text-rose-600">
-                          {" "}
-                          · {euro(ledgers[b.id].dueCents)} due
-                        </span>
-                      )}
-                    </p>
-                    {Number(b.tip_cents || 0) > 0 ? (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-700">
-                        Guide tip {euro(Number(b.tip_cents))}
-                      </p>
-                    ) : (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Tip: none
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-2 text-sm text-foreground mb-4">
-                <button
-                  type="button"
-                  title="Click to copy the email address"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(b.email);
-                    toast.success("Email copied");
-                  }}
-                  className="flex items-center gap-2 text-left hover:text-primary"
-                >
-                  <Mail className="w-4 h-4 text-muted-foreground" />
-                  {b.email}
-                </button>
-                {b.phone && (
-                  <a href={`tel:${b.phone}`} className="flex items-center gap-2 hover:text-primary">
-                    <Phone className="w-4 h-4 text-muted-foreground" />
-                    {b.phone}
-                  </a>
-                )}
-                {b.travel_date && (
-                  <p className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
-                    {new Date(b.travel_date).toLocaleDateString(undefined, {
-                      dateStyle: "full",
-                    })}
-                  </p>
-                )}
-                <p className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  {b.guests} guest{b.guests === 1 ? "" : "s"}
-                  {b.option_duration_label ? ` · ${b.option_duration_label}` : ""}
-                </p>
-              </div>
-
+              <BookingSummary
+                b={b as any}
+                ledger={ledgers[b.id]}
+                waLink={waLink(b)}
+                onConfirm={async () => {
+                  await updateStatus(b.id, "confirmed");
+                  await sendDirect(b, "booking_confirmation", "Booking confirmed");
+                }}
+                confirming={sendingKey === `${b.id}:booking_confirmation`}
+              />
 
               {b.tour_slug === "custom" &&
                 Array.isArray(b.custom_selections) &&
@@ -755,13 +694,17 @@ function BookingsInbox() {
                   </div>
                 )}
 
-              {b.notes && (
-                <div className="rounded-md bg-muted/40 border border-border p-3 text-sm text-foreground mb-4 whitespace-pre-wrap">
-                  {b.notes}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => setManageOpen((m) => ({ ...m, [b.id]: !m[b.id] }))}
+                className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform ${manageOpen[b.id] ? "rotate-180" : ""}`} />
+                {manageOpen[b.id] ? "Close" : "Manage booking"}
+              </button>
 
-              <div className="space-y-3">
+              {manageOpen[b.id] && (
+              <div className="mt-4 space-y-3 animate-fade-in">
                 <BookingActions
                   booking={b}
                   dueCents={ledgers[b.id]?.dueCents ?? 0}
@@ -846,7 +789,7 @@ function BookingsInbox() {
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        Mark as {s}
+                        {STATUS_LABEL[s] ?? s}
                       </option>
                     ))}
                   </select>
@@ -855,7 +798,7 @@ function BookingsInbox() {
                       to="/admin/reconciliation"
                       className="inline-flex h-9 items-center rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 text-sm font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
                     >
-                      Settle {euro(ledgers[b.id].dueCents)}
+                      Record payment {euro(ledgers[b.id].dueCents)}
                     </Link>
                   )}
                   <button
@@ -866,10 +809,12 @@ function BookingsInbox() {
                     <ChevronDown
                       className={`h-4 w-4 transition-transform ${expandedId === b.id ? "rotate-180" : ""}`}
                     />
-                    {expandedId === b.id ? "Hide tour details" : "Tour details, guide & edit"}
+                    {expandedId === b.id ? "Hide details" : "Driver, changes & history"}
                   </button>
                 </div>
               </div>
+
+              )}
 
               {expandedId === b.id && (
                 <BookingOpsPanel booking={b as any} ledger={ledgers[b.id]} />
