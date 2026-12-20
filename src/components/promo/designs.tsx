@@ -409,7 +409,7 @@ function StatRibbon(v: PromoViewProps) {
     <InlineWrap>
       <div className="relative rounded-2xl bg-ink text-white px-6 py-7 md:px-10">
         <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-          <h3 className="text-xl md:text-2xl font-semibold md:max-w-sm">{v.p.headline}</h3>
+          <h3 className="text-xl md:text-2xl font-semibold md:max-w-sm !text-white">{v.p.headline}</h3>
           <div className="flex flex-wrap gap-x-10 gap-y-4 flex-1">
             {points.map((pt, i) => (
               <div key={i} className="min-w-[120px]">
