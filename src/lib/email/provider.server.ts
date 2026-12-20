@@ -110,7 +110,20 @@ export async function sendEmail(mail: OutgoingEmail): Promise<void> {
         headers: Object.keys(headers).length ? headers : undefined,
       }),
     });
-    if (!res.ok) await fail(res);
+    if (!res.ok) {
+      // If Brevo refuses (e.g. account paused), try Cloudflare's own sending.
+      // On the free plan that only reaches verified addresses such as the
+      // owner's inbox, so team alerts keep arriving while Brevo is down.
+      if (process.env["CF_EMAIL_BINDING"]) {
+        try {
+          await sendWithCloudflare(mail, headers);
+          return;
+        } catch {
+          /* fall through to Brevo's own error */
+        }
+      }
+      await fail(res);
+    }
     return;
   }
 
