@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { BRAND_NAME, SITE_URL, TIMEZONE } from "@/config/site";
+import { parseNotes } from "@/lib/booking-notes";
 
 /**
  * Private calendar feed (iCalendar). The owner subscribes to this URL in
@@ -73,6 +74,7 @@ export const Route = createFileRoute("/api/public/calendar/$token")({
               : [b.meetup_point_name, b.meetup_point_address].filter(Boolean).join(", ");
           const pending = b.status === "new" || b.status === "quoted";
           const summary = `${pending ? "[Request] " : ""}${b.tour_title || "Tour"} · ${b.customer_name || ""} (${b.guests ?? "?"})`;
+          const n = parseNotes(b.notes ?? null);
           const desc = [
             `Guest: ${b.customer_name || "-"}`,
             `Phone: ${b.phone || "-"}`,
@@ -80,7 +82,8 @@ export const Route = createFileRoute("/api/public/calendar/$token")({
             `Guests: ${b.guests ?? "-"}`,
             b.option_duration_label ? `Duration: ${b.option_duration_label}` : "",
             `Status: ${b.status}`,
-            b.notes ? `Notes: ${b.notes}` : "",
+            n.extras.length ? `Extras: ${n.extras.join(", ")}` : "",
+            n.guestNote ? `Guest note: ${n.guestNote}` : "",
             `${SITE_URL}/admin/bookings`,
           ]
             .filter(Boolean)

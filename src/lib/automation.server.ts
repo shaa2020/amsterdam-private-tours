@@ -7,6 +7,7 @@ import { SITE_URL, TIMEZONE } from "@/config/site";
 import { sendBrandedEmail, type EmailRow } from "@/lib/email/dispatch.server";
 import { notifyOwner } from "@/lib/email/owner-notify.server";
 import { loadBrand, logEvent, BOOKING_SELECT } from "@/lib/bookings-admin.server";
+import { parseNotes } from "@/lib/booking-notes";
 
 type Db = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -341,7 +342,8 @@ async function dailyBrief(db: Db, s: Record<string, any>, now: ReturnType<typeof
       b.phone,
       pickupText(b) ? `Pick-up: ${pickupText(b)}` : "Pick-up: not given yet",
       mapsLink(b),
-      b.notes ? `Note: ${b.notes}` : "",
+      parseNotes(b.notes).extras.length ? `Extras: ${parseNotes(b.notes).extras.join(", ")}` : "",
+      parseNotes(b.notes).guestNote ? `Note: ${parseNotes(b.notes).guestNote}` : "",
     ].filter(Boolean);
     rows.push({ label: b.travel_time ? String(b.travel_time).slice(0, 5) : "Time?", value: parts.join(" · ") });
   }
