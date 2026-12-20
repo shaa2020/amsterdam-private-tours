@@ -80,13 +80,14 @@ const BLOG_SELECT = `
 // Short in-memory cache for public content: repeated requests within a few seconds
 // skip the round trip to the database.
 const MEMO_MS = 15_000;
-const memo = new Map<string, { at: number; value: Promise<unknown> }>();
-function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+// Only finished results are kept: Cloudflare doesn't let one request wait on
+// a database call that another request started.
+const memo = new Map<string, { at: number; value: unknown }>();
+async function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = memo.get(key);
-  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as Promise<T>;
-  const value = load();
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as T;
+  const value = await load();
   memo.set(key, { at: Date.now(), value });
-  value.catch(() => memo.delete(key));
   return value;
 }
 /** Forget cached public content (call after an admin edit). */
