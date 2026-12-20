@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Artwork, sceneFor, type ArtScene } from "./Artwork";
+import { photoSrcSet } from "@/lib/photo-srcset";
 
 type MediaImageProps = {
   /** Current image URL from the database. Empty/null renders a skeleton. */
@@ -85,10 +86,11 @@ export function MediaImage({
           key={src}
           ref={imgRef}
           src={src}
+          srcSet={photoSrcSet(src)}
           alt={alt}
           loading={loading}
           fetchPriority={fetchPriority}
-          sizes={sizes}
+          sizes={sizes ?? (photoSrcSet(src) ? "(min-width: 1024px) 50vw, 100vw" : undefined)}
           width={width}
           height={height}
           decoding="async"

@@ -1,3 +1,4 @@
+import { photoSrcSet } from "@/lib/photo-srcset";
 import { useEffect, useMemo, useState } from "react";
 
 export type HeroSlideItem = { label: string; image_url?: string | null };
@@ -24,15 +25,20 @@ export function HeroSlideshow({
 }) {
   const usable = useMemo(() => slides.filter((s) => !!s.image_url), [slides]);
   const active = usable.length ? activeIndex % usable.length : 0;
+  // Only download a slide once it is about to be shown, not all at once.
+  const [reached, setReached] = useState(0);
+  useEffect(() => setReached((r) => Math.max(r, active)), [active]);
 
   return (
     <div className={`absolute inset-0 overflow-hidden bg-ink ${className}`} aria-hidden="true">
-      {usable.map((slide, i) => (
+      {usable.map((slide, i) => i > reached + 1 ? null : (
         <img
           key={`${slide.image_url}-${i}`}
           src={slide.image_url as string}
+          srcSet={photoSrcSet(slide.image_url)}
+          sizes="100vw"
           alt=""
-          loading={eager && i === 0 ? "eager" : "lazy"}
+          loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : "low"}
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-[cubic-bezier(0.4,0,0.2,1)] will-change-[opacity,transform]"
           style={{

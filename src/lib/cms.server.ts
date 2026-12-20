@@ -77,7 +77,25 @@ const BLOG_SELECT = `
   last_verified_at
 `;
 
+// Short in-memory cache for public content: repeated requests within a few seconds
+// skip the round trip to the database.
+const MEMO_MS = 15_000;
+const memo = new Map<string, { at: number; value: Promise<unknown> }>();
+function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as Promise<T>;
+  const value = load();
+  memo.set(key, { at: Date.now(), value });
+  value.catch(() => memo.delete(key));
+  return value;
+}
+/** Forget cached public content (call after an admin edit). */
+export function forgetPublicContent() {
+  memo.clear();
+}
+
 export async function fetchPublishedTours(locale: Locale = "en") {
+  return remember(`tours:${locale}`, async () => {
   const { data, error } = await supabaseAdmin
     .from("tours")
     .select(TOUR_SELECT)
@@ -86,9 +104,11 @@ export async function fetchPublishedTours(locale: Locale = "en") {
 
   if (error) throw new Error(error.message);
   return applyTranslations(data ?? [], "tours", locale);
+  });
 }
 
 export async function fetchPublishedTourBySlug(slug: string, locale: Locale = "en") {
+  return remember(`tour:${slug}:${locale}`, async () => {
   const { data, error } = await supabaseAdmin
     .from("tours")
     .select(TOUR_SELECT)
@@ -98,9 +118,11 @@ export async function fetchPublishedTourBySlug(slug: string, locale: Locale = "e
 
   if (error) throw new Error(error.message);
   return applyTranslationsSingle(data, "tours", locale);
+  });
 }
 
 export async function fetchPublishedBlogPosts(locale: Locale = "en") {
+  return remember(`posts:${locale}`, async () => {
   const { data, error } = await supabaseAdmin
     .from("blog_posts")
     .select(BLOG_SELECT)
@@ -109,9 +131,11 @@ export async function fetchPublishedBlogPosts(locale: Locale = "en") {
 
   if (error) throw new Error(error.message);
   return applyTranslations(data ?? [], "blog_posts", locale);
+  });
 }
 
 export async function fetchPublishedBlogPostBySlug(slug: string, locale: Locale = "en") {
+  return remember(`post:${slug}:${locale}`, async () => {
   const { data, error } = await supabaseAdmin
     .from("blog_posts")
     .select(BLOG_SELECT)
@@ -121,9 +145,11 @@ export async function fetchPublishedBlogPostBySlug(slug: string, locale: Locale 
 
   if (error) throw new Error(error.message);
   return applyTranslationsSingle(data, "blog_posts", locale);
+  });
 }
 
 export async function fetchSiteSettings() {
+  return remember(`settings`, async () => {
   const { data, error } = await supabaseAdmin
     .from("site_settings")
     .select("*")
@@ -140,4 +166,5 @@ export async function fetchSiteSettings() {
     online = false;
   }
   return data ? { ...data, online_payments: online } : data;
+  });
 }

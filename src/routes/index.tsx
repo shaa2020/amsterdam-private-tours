@@ -24,6 +24,7 @@ import { ArrowRight, Calendar, Check, Clock, MapPin } from "lucide-react";
 import { Artwork } from "@/components/site/Artwork";
 import { getPublicSiteSettings, getPublishedBlogPosts } from "@/lib/cms.functions";
 import { SITE_URL, BRAND_NAME, GROUP_MAX_GUESTS } from "@/config/site";
+import { photoSrcSet } from "@/lib/photo-srcset";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -70,7 +71,17 @@ export const Route = createFileRoute("/")({
         return [
           { rel: "canonical", href: `${SITE_URL}/` },
           ...(heroImage
-            ? [{ rel: "preload", as: "image", href: heroImage, fetchPriority: "high" as const }]
+            ? [
+                {
+                  rel: "preload",
+                  as: "image",
+                  href: heroImage,
+                  ...(photoSrcSet(heroImage)
+                    ? { imageSrcSet: photoSrcSet(heroImage), imageSizes: "100vw" }
+                    : {}),
+                  fetchPriority: "high" as const,
+                },
+              ]
             : []),
         ];
       })(),
