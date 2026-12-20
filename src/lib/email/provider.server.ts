@@ -62,75 +62,74 @@ export async function sendEmail(mail: OutgoingEmail): Promise<void> {
     headers["List-Unsubscribe"] = `<${mail.unsubscribe_url}>`;
   }
 
+  // Try every configured service in turn: if one refuses (paused account,
+  // daily limit, outage), the next one sends the email instead.
+  const attempts: Array<() => Promise<void>> = [];
   const resendKey = process.env["RESEND_API_KEY"];
   if (resendKey) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        "Content-Type": "application/json",
-        ...(mail.idempotency_key ? { "Idempotency-Key": mail.idempotency_key.slice(0, 256) } : {}),
-      },
-      body: JSON.stringify({
-        from: mail.from,
-        to: [mail.to],
-        reply_to: mail.reply_to || undefined,
-        subject: mail.subject,
-        html: mail.html,
-        text: mail.text || undefined,
-        headers,
-      }),
+    attempts.push(async () => {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+          ...(mail.idempotency_key ? { "Idempotency-Key": mail.idempotency_key.slice(0, 256) } : {}),
+        },
+        body: JSON.stringify({
+          from: mail.from,
+          to: [mail.to],
+          reply_to: mail.reply_to || undefined,
+          subject: mail.subject,
+          html: mail.html,
+          text: mail.text || undefined,
+          headers,
+        }),
+      });
+      if (!res.ok) await fail(res);
     });
-    if (!res.ok) await fail(res);
-    return;
   }
 
   const brevoKey = process.env["BREVO_API_KEY"];
   if (brevoKey) {
-    // Brevo only sends from a verified sender; BREVO_SENDER overrides the From address.
-    // Any address on our own domain is authenticated in Brevo; otherwise use BREVO_SENDER.
-    const requested = parseFrom(mail.from);
-    const ownDomain = requested.email.toLowerCase().endsWith(`@${SITE_DOMAIN}`);
-    const sender = ownDomain ? requested : parseFrom(process.env["BREVO_SENDER"] || mail.from);
-    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "api-key": brevoKey,
-        "Content-Type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({
-        sender: { email: sender.email, name: sender.name ?? parseFrom(mail.from).name },
-        to: [{ email: mail.to }],
-        replyTo: mail.reply_to ? parseFrom(mail.reply_to) : undefined,
-        subject: mail.subject,
-        htmlContent: mail.html,
-        textContent: mail.text || undefined,
-        // Brevo rejects an empty headers object ("headers is blank").
-        headers: Object.keys(headers).length ? headers : undefined,
-      }),
+    attempts.push(async () => {
+      // Any address on our own domain is authenticated in Brevo; otherwise use BREVO_SENDER.
+      const requested = parseFrom(mail.from);
+      const ownDomain = requested.email.toLowerCase().endsWith(`@${SITE_DOMAIN}`);
+      const sender = ownDomain ? requested : parseFrom(process.env["BREVO_SENDER"] || mail.from);
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          sender: { email: sender.email, name: sender.name ?? parseFrom(mail.from).name },
+          to: [{ email: mail.to }],
+          replyTo: mail.reply_to ? parseFrom(mail.reply_to) : undefined,
+          subject: mail.subject,
+          htmlContent: mail.html,
+          textContent: mail.text || undefined,
+          // Brevo rejects an empty headers object ("headers is blank").
+          headers: Object.keys(headers).length ? headers : undefined,
+        }),
+      });
+      if (!res.ok) await fail(res);
     });
-    if (!res.ok) {
-      // If Brevo refuses (e.g. account paused), try Cloudflare's own sending.
-      // On the free plan that only reaches verified addresses such as the
-      // owner's inbox, so team alerts keep arriving while Brevo is down.
-      if (process.env["CF_EMAIL_BINDING"]) {
-        try {
-          await sendWithCloudflare(mail, headers);
-          return;
-        } catch {
-          /* fall through to Brevo's own error */
-        }
-      }
-      await fail(res);
-    }
-    return;
   }
 
+  // Cloudflare's own sending: on the free plan it only reaches verified
+  // addresses (the owner's inbox), so it is the last resort for team alerts.
   if (process.env["CF_EMAIL_BINDING"]) {
-    await sendWithCloudflare(mail, headers);
-    return;
+    attempts.push(() => sendWithCloudflare(mail, headers));
   }
+
+  let firstError: unknown = null;
+  for (const attempt of attempts) {
+    try {
+      await attempt();
+      return;
+    } catch (e) {
+      firstError ??= e;
+    }
+  }
+  if (firstError) throw firstError;
 
   throw new EmailProviderError(
     "No email provider configured (RESEND_API_KEY, BREVO_API_KEY or the Cloudflare EMAIL binding).",
