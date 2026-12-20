@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { assertPermission } from "./roles";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { aiEndpoint, aiHttpError, aiNotConfiguredError } from "@/lib/ai-provider.server";
+import { aiJson } from "@/lib/ai-provider.server";
 
 export type AiItineraryItem = {
   time: string;
@@ -116,32 +116,7 @@ STRICT RULES:
 - included / not_included: only items that are reasonable for this kind of tour and consistent with the notes.`;
 
 async function callGateway(messages: { role: string; content: string }[]) {
-  const ai = aiEndpoint();
-  if (!ai) throw aiNotConfiguredError();
-
-  const res = await fetch(ai.url, {
-    method: "POST",
-    headers: ai.headers,
-    body: JSON.stringify({
-      model: ai.model,
-      messages,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "tour_draft", strict: true, schema: jsonSchema },
-      },
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw aiHttpError(res.status, body);
-  }
-
-  const json = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const content = json.choices?.[0]?.message?.content;
-  if (!content) throw new Error("AI returned an empty response. Try again.");
+  const content = await aiJson(messages, { name: "tour_draft", strict: true, schema: jsonSchema });
 
   let parsed: unknown;
   try {

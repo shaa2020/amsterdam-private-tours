@@ -9,7 +9,7 @@
  */
 
 import { usageStatus, type UsageSnapshot } from "./web-intel";
-import { aiEndpoint, aiHttpError, aiNotConfiguredError } from "@/lib/ai-provider.server";
+import { aiJson } from "@/lib/ai-provider.server";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/firecrawl/v2";
 
@@ -194,26 +194,7 @@ export async function callAI(
   messages: { role: string; content: string }[],
   schema: { name: string; schema: Record<string, unknown> },
 ): Promise<any> {
-  const ai = aiEndpoint();
-  if (!ai) throw aiNotConfiguredError();
-
-  const res = await fetch(ai.url, {
-    method: "POST",
-    headers: ai.headers,
-    body: JSON.stringify({
-      model: ai.model,
-      messages,
-      response_format: { type: "json_schema", json_schema: { ...schema, strict: false } },
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw aiHttpError(res.status, body);
-  }
-
-  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const content = json.choices?.[0]?.message?.content ?? "{}";
+  const content = await aiJson(messages, { ...schema, strict: false });
   try {
     return JSON.parse(content);
   } catch {

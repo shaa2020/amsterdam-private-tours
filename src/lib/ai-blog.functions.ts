@@ -4,7 +4,7 @@ import { assertPermission } from "./roles";
 import { z } from "zod";
 
 import { SITE_URL, BRAND_NAME } from "@/config/site";
-import { aiEndpoint, aiHttpError, aiNotConfiguredError } from "@/lib/ai-provider.server";
+import { aiJson } from "@/lib/ai-provider.server";
 export type BlogDraftFaq = { question: string; answer: string };
 export type BlogDraftLink = { path: string; anchor: string; reason: string };
 export type BlogDraftFlag = { claim: string; suggestion: string };
@@ -126,30 +126,7 @@ STRICT RULES:
 - verify_flags: any factual claim you were unsure about, with a suggestion of what the admin should check. If none, return an empty array.`;
 
 async function callGateway(messages: { role: string; content: string }[]) {
-  const ai = aiEndpoint();
-  if (!ai) throw aiNotConfiguredError();
-
-  const res = await fetch(ai.url, {
-    method: "POST",
-    headers: ai.headers,
-    body: JSON.stringify({
-      model: ai.model,
-      messages,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "blog_draft", strict: true, schema: jsonSchema },
-      },
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw aiHttpError(res.status, body);
-  }
-
-  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const content = json.choices?.[0]?.message?.content;
-  if (!content) throw new Error("AI returned an empty response. Try again.");
+  const content = await aiJson(messages, { name: "blog_draft", strict: true, schema: jsonSchema });
 
   try {
     return draftSchema.parse(JSON.parse(content)) as BlogDraft;

@@ -53,7 +53,6 @@ export const PARTNER_TYPES = [
 export const VEHICLE_TYPES = [
   "Private Car",
   "Private Van",
-  "Private Van",
   "Other",
 ] as const;
 export const REQUEST_TYPES = ["Change", "Cancel", "Question"] as const;

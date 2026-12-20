@@ -7,6 +7,7 @@ import { PushNotifications } from "@/components/admin/PushNotifications";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminPromotions, isPromotionLive } from "@/lib/promotions";
 import { Gift,
+  CarFront,
   LayoutDashboard,
   Map,
   CalendarCheck,
@@ -66,17 +67,15 @@ const GROUPS: NavGroup[] = [
     title: "Bookings",
     items: [
       { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, desc: "Calendar and requests", perm: "bookings.view" },
-      { to: "/admin/ops", label: "Day sheet & fleet", icon: Gauge, desc: "Drivers, cars, today's plan", perm: "ops.view" },
-      { to: "/admin/abandoned", label: "Unfinished bookings", icon: RotateCcw, desc: "Guests who left before paying", perm: "bookings.view" },
+      { to: "/admin/abandoned", label: "Unfinished bookings", icon: RotateCcw, desc: "Guests who left before booking", perm: "bookings.view" },
       { to: "/admin/meetup-points", label: "Pickup points", icon: MapPin, desc: "Where guests meet their driver", perm: "ops.view" },
+      { to: "/admin/ops/vehicles", label: "Vehicles", icon: CarFront, desc: "Your car and van", perm: "ops.view" },
     ],
   },
   {
     title: "Inbox",
     items: [
       { to: "/admin/messages", label: "Messages", icon: MessageSquare, desc: "Contact form inbox", perm: "messages.view" },
-      { to: "/admin/leads", label: "Leads & chats", icon: MessagesSquare, desc: "WhatsApp and website chats", perm: "bookings.view" },
-      { to: "/admin/guest-messages", label: "Quick replies", icon: Send, desc: "One-tap WhatsApp texts", perm: "emails.manage" },
       { to: "/admin/emails", label: "Emails", icon: Mail, desc: "Templates and send log", perm: "emails.manage" },
     ],
   },
@@ -87,7 +86,6 @@ const GROUPS: NavGroup[] = [
       { to: "/admin/custom-builder", label: "Custom tours", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
       { to: "/admin/discounts", label: "Discount codes", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
       { to: "/admin/gift-vouchers", label: "Gift vouchers", icon: Gift, desc: "Requests and issued vouchers", perm: "discounts.manage" },
-      { to: "/admin/promotions", label: "Promotions", icon: Megaphone, desc: "Banners and campaigns", perm: "settings.manage" },
     ],
   },
   {
@@ -95,34 +93,40 @@ const GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/reviews", label: "Reviews", icon: Star, desc: "Approve guest reviews", perm: "reviews.manage" },
       { to: "/admin/faqs", label: "FAQs", icon: HelpCircle, desc: "Questions and answers", perm: "faqs.manage" },
-      { to: "/admin/destinations", label: "Destinations", icon: Compass, desc: "Place pages for Google", perm: "content.manage" },
-      { to: "/admin/blog", label: "Journal", icon: BookOpen, desc: "Stories and news", perm: "content.manage" },
-      { to: "/admin/guide", label: "Travel guide", icon: Globe, desc: "Guide articles", perm: "content.manage" },
+      { to: "/admin/blog", label: "Journal", icon: BookOpen, desc: "Travel guides and news", perm: "content.manage" },
       { to: "/admin/ai-writer", label: "AI writer", icon: Sparkles, desc: "Draft articles with AI", perm: "content.manage" },
     ],
   },
   {
-    title: "Money",
+    title: "Money & settings",
     items: [
       { to: "/admin/orders", label: "Payments", icon: CreditCard, desc: "Payments and refunds", perm: "orders.view" },
-      { to: "/admin/reconciliation", label: "Cash & payouts", icon: Scale, desc: "Check money received", perm: "orders.view" },
-      { to: "/admin/commission", label: "Driver balances", icon: Percent, desc: "Commission and guide balances", perm: "payments.manage" },
+      { to: "/admin/settings", label: "Settings", icon: Settings, desc: "Brand, contact, booking, payments", perm: "settings.manage" },
+      { to: "/admin/team", label: "Team", icon: Users, desc: "Members and roles", perm: "team.manage" },
     ],
   },
   {
-    title: "Settings",
+    // Tools for a bigger operation (several drivers, WhatsApp, partners).
+    // Kept, but folded away so the everyday menu stays short.
+    title: "More tools",
     items: [
-      { to: "/admin/settings", label: "Settings", icon: Settings, desc: "Brand, contact, booking, payments", perm: "settings.manage" },
-      { to: "/admin/team", label: "Team", icon: Users, desc: "Members and roles", perm: "team.manage" },
-      { to: "/admin/api", label: "API keys", icon: KeyRound, desc: "WhatsApp, n8n, AI agents", perm: "api.manage" },
+      { to: "/admin/ops", label: "Day sheet & dispatch", icon: Gauge, desc: "Drivers, jobs, today's plan", perm: "ops.view" },
+      { to: "/admin/promotions", label: "Promotions", icon: Megaphone, desc: "Banners and campaigns", perm: "settings.manage" },
+      { to: "/admin/destinations", label: "Destinations", icon: Compass, desc: "Place pages for Google", perm: "content.manage" },
+      { to: "/admin/guide", label: "Travel guide", icon: Globe, desc: "Guide articles", perm: "content.manage" },
+      { to: "/admin/leads", label: "Leads & chats", icon: MessagesSquare, desc: "WhatsApp and website chats", perm: "bookings.view" },
+      { to: "/admin/guest-messages", label: "Quick replies", icon: Send, desc: "One-tap WhatsApp texts", perm: "emails.manage" },
+      { to: "/admin/reconciliation", label: "Cash & payouts", icon: Scale, desc: "Check money received", perm: "orders.view" },
+      { to: "/admin/commission", label: "Driver balances", icon: Percent, desc: "Commission and guide balances", perm: "payments.manage" },
       { to: "/admin/audit-log", label: "Activity log", icon: History, desc: "Who changed what", perm: "settings.manage" },
+      { to: "/admin/api", label: "API keys", icon: KeyRound, desc: "WhatsApp, n8n, AI agents", perm: "api.manage" },
       { to: "/admin/web-intel", label: "Partner research", icon: Search, desc: "Find hotels and partners", perm: "marketing.manage" },
     ],
   },
 ];
 
 /** Menu groups shown open until the user folds them. */
-const DEFAULT_OPEN = ["Overview", "Bookings", "Inbox", "Tours & prices"];
+const DEFAULT_OPEN = ["Overview", "Bookings", "Inbox", "Tours & prices", "Website", "Money & settings"];
 
 /** Bottom tab bar targets on mobile. */
 const PRIMARY: NavItem[] = [
@@ -134,6 +138,8 @@ const PRIMARY: NavItem[] = [
 
 function isActiveRoute(to: string, pathname: string) {
   if (to === "/admin") return pathname === "/admin";
+  // The vehicles page lives under /admin/ops but has its own menu item.
+  if (to === "/admin/ops" && pathname.startsWith("/admin/ops/vehicles")) return false;
   return pathname === to || pathname.startsWith(to + "/");
 }
 
@@ -225,7 +231,16 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
   const moreActive = moreItems.some((n) => isActiveRoute(n.to, location.pathname));
   const moreBadge = (badges?.messages ?? 0) + (badges?.reviews ?? 0);
   const totalAlerts = (badges?.bookings ?? 0) + (badges?.messages ?? 0) + (badges?.reviews ?? 0);
-  const initials = (user.email ?? "A").slice(0, 2).toUpperCase();
+  const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
+  const displayName = (meta.full_name || meta.name || "").trim() || (user.email?.split("@")[0] ?? "Admin");
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase() || "A";
   const roleLabel = role ? ROLE_LABELS[role] : "Admin";
   const allowed = !requires || can(requires);
   const waHref = business?.whatsappPhone
@@ -511,14 +526,16 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                     {initials}
                   </span>
                   <span className="hidden lg:block text-left leading-tight max-w-[140px]">
-                    <span className="block text-sm font-semibold truncate">{user.email?.split("@")[0]}</span>
+                    <span className="block text-sm font-semibold truncate">{displayName}</span>
                     <span className="block text-[11px] text-muted-foreground">{roleLabel}</span>
                   </span>
                   <ChevronDown className="hidden lg:block w-4 h-4 text-muted-foreground" />
                 </button>
                 {userMenu && (
                   <div className="absolute right-0 top-12 w-56 rounded-xl border border-border bg-card shadow-lg p-1.5 z-40">
-                    <p className="px-2.5 py-2 text-[11px] text-muted-foreground truncate">{user.email}</p>
+                    <p className="px-2.5 pt-2 text-sm font-semibold truncate">{displayName}</p>
+                    <p className="px-2.5 pb-2 text-[11px] text-muted-foreground truncate">{user.email}</p>
+                    <EditNameButton current={(meta.full_name || meta.name || "").trim()} />
                     <div className="px-1 pb-1.5">
                       <InstallAppButton variant="full" />
                     </div>
@@ -720,5 +737,76 @@ export function AdminCard({ className = "", children }: { className?: string; ch
     <div className={`rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${className}`}>
       {children}
     </div>
+  );
+}
+
+
+/** Lets a team member set the name shown in the top corner and on bookings. */
+function EditNameButton({ current }: { current: string }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(current);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    const value = name.trim();
+    if (!value) return;
+    setSaving(true);
+    setError(null);
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { error: err } = await supabase.auth.updateUser({ data: { full_name: value } });
+    setSaving(false);
+    if (err) {
+      setError("Couldn't save. Try again.");
+      return;
+    }
+    setEditing(false);
+    window.location.reload();
+  }
+
+  if (!editing) {
+    return (
+      <button
+        onClick={() => setEditing(true)}
+        className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-accent"
+      >
+        <Users className="w-4 h-4" /> {current ? "Change your name" : "Add your name"}
+      </button>
+    );
+  }
+  return (
+    <form
+      className="px-2.5 py-2 space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Your name"
+        maxLength={60}
+        className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm"
+      />
+      {error && <p className="text-[11px] text-destructive">{error}</p>}
+      <div className="flex gap-1.5">
+        <button
+          type="submit"
+          disabled={saving || !name.trim()}
+          className="flex-1 rounded-lg bg-primary px-2 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="rounded-lg px-2 py-1.5 text-xs hover:bg-accent"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
