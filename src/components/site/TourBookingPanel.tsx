@@ -17,6 +17,8 @@ import { useSiteBrand } from "@/lib/brand";
 import { PaypalWallet } from "@/components/site/PaypalWallet";
 import { TipChips, PaySummary } from "@/components/site/TipChips";
 import { PickupSelector } from "@/components/site/PickupSelector";
+import { addonsTotalCents } from "@/lib/addons";
+import { AddonPicker } from "@/components/site/AddonPicker";
 import { pickupSummary, type PickupSelection } from "@/lib/meetup-points";
 import { isTooSoon, tooSoonMessage } from "@/lib/booking-cutoff";
 import { whatsappHref } from "@/components/site/Whatsapp";
@@ -63,7 +65,7 @@ export function TourBookingPanel({
       }
     : basePricing;
   const durationLabel = chosen?.durationLabel || tour.duration;
-  const { hotelPickupFeeCents, groupTiers, groupDiscountEnabled, business, bookingCutoffHours } = useSiteBrand();
+  const { hotelPickupFeeCents, groupTiers, groupDiscountEnabled, business, bookingCutoffHours, onlinePayments } = useSiteBrand();
   const perPersonPricing = tour.perPersonPricing === true;
   const { min: minGuests, max: maxGuests } = guestLimits(perPersonPricing);
   const pickupFee = Math.max(0, Math.round((hotelPickupFeeCents || 0) / 100));
@@ -85,6 +87,7 @@ export function TourBookingPanel({
   const [showContact, setShowContact] = useState(false);
   const [paying, setPaying] = useState(false);
   const [pickupChoice, setPickupChoice] = useState<PickupSelection | null>(null);
+  const [addons, setAddons] = useState<string[]>([]);
   const pickup = pickupChoice?.type === "hotel";
   const [idempotencySeed] = useState(() => newIdempotencySeed("tp"));
   const [depositPct, setDepositPct] = useState(100);
@@ -146,7 +149,8 @@ export function TourBookingPanel({
   });
   const guestsTotal = q.guestsSubtotal;
   const pickupCharge = q.pickup;
-  const subtotal = q.total;
+  const addonsCharge = addonsTotalCents(addons) / 100;
+  const subtotal = Math.round((q.total + addonsCharge) * 100) / 100;
   const discount = promo ? Math.min(promo.cents / 100, subtotal - 1) : 0;
   const total = Math.max(1, Math.round((subtotal - discount) * 100) / 100);
   const payNow = depositPct >= 100 ? total : Math.round((total * depositPct) / 100 * 100) / 100;
@@ -211,6 +215,7 @@ export function TourBookingPanel({
           notes: pickupChoice ? pickupSummary(pickupChoice) : null,
           amount: total * 100,
           tour_option_id: chosen?.id ?? null,
+        addons,
           tip_cents: tipCents,
         },
       });
@@ -247,6 +252,7 @@ export function TourBookingPanel({
           deposit_pct: depositPct,
           discount_code: promo?.code ?? null,
           tour_option_id: chosen?.id ?? null,
+        addons,
           tip_cents: tipCents,
           image_url: tour.image?.startsWith("http") ? tour.image : null,
 
@@ -254,6 +260,9 @@ export function TourBookingPanel({
       });
       if (res.mode === "pay" && res.url) {
         redirectToCheckout(res.url);
+      } else if (!onlinePayments && res.booking_id) {
+        setPaying(false);
+        setReference(String(res.booking_id).slice(0, 8).toUpperCase());
       } else {
         setPaying(false);
         toast.success(res.message || "Request received — we'll confirm by email shortly.", {
@@ -315,6 +324,7 @@ export function TourBookingPanel({
         discount_code: promo?.code ?? null,
         tip_cents: tipCents,
         tour_option_id: chosen?.id ?? null,
+        addons,
         image_url: tour.image?.startsWith("http") ? tour.image : null,
       },
     });
@@ -553,6 +563,9 @@ export function TourBookingPanel({
           onChange={setPickupChoice}
         />
 
+        {/* Optional extras */}
+        <AddonPicker value={addons} onChange={setAddons} transfer={isTransferTour} />
+
 
         {/* Contact (revealed) */}
         {showContact && (
@@ -586,7 +599,7 @@ export function TourBookingPanel({
 
       {/* Total + CTA */}
       <div className="bg-cloud/40 border-t border-border p-6 space-y-4">
-        {(guestsTotal > 0 || pickupCharge > 0) && (
+        {(guestsTotal > 0 || pickupCharge > 0 || addonsCharge > 0) && (
           <div className="space-y-1 text-[11px] text-body">
             <div className="flex justify-between">
               <span>
@@ -604,6 +617,12 @@ export function TourBookingPanel({
               <div className="flex justify-between">
                 <span>Hotel pickup &amp; drop-off</span>
                 <span>+€{pickupCharge.toFixed(2)}</span>
+              </div>
+            )}
+            {addonsCharge > 0 && (
+              <div className="flex justify-between">
+                <span>Extras</span>
+                <span>+€{addonsCharge.toFixed(2)}</span>
               </div>
             )}
           </div>
@@ -650,6 +669,7 @@ export function TourBookingPanel({
         </div>
 
         {/* Pay in full or deposit */}
+        {onlinePayments && (
         <div>
           <label className="text-[10px] uppercase tracking-widest text-body font-bold block mb-2">Payment option</label>
           <div className="grid grid-cols-4 gap-2">
@@ -678,9 +698,10 @@ export function TourBookingPanel({
             <p className="mt-2 text-[11px] text-body">Paying the full amount now. Minimum deposit is 20%.</p>
           )}
         </div>
+        )}
 
 
-        {!reference && (
+        {!reference && onlinePayments && (
           <>
             <TipChips value={tipCents} onChange={setTipCents} />
             <PaySummary
@@ -694,10 +715,12 @@ export function TourBookingPanel({
 
         {reference ? (
           <div className="border border-gold/40 bg-gold/5 rounded-[2px] p-4 text-center">
-            <p className="text-xs text-body">Slot held for 24 hours</p>
+            <p className="text-xs text-body">{onlinePayments ? "Slot held for 24 hours" : "Booking request received"}</p>
             <p className="font-display text-2xl text-ink mt-1">Ref {reference}</p>
             <p className="text-[11px] text-body mt-2">
-              We'll email you a payment link shortly. {CANCELLATION_POLICY_FULL}
+              {onlinePayments
+                ? `We'll email you a payment link shortly. ${CANCELLATION_POLICY_FULL}`
+                : "Thank you! We've emailed you a confirmation of your request. We check the details and confirm your tour personally, usually within a few hours."}
             </p>
           </div>
         ) : (
@@ -713,7 +736,17 @@ export function TourBookingPanel({
             )}
 
 
-            {showContact && (
+            {showContact && !onlinePayments && (
+              <button
+                onClick={() => { trackBookingCtaClick("tour_booking_panel_request", tour); handleContinue(); }}
+                disabled={paying || !canContinue || !contactValid}
+                className="w-full bg-gold text-white py-4 rounded-[2px] font-medium tracking-[0.2em] text-xs uppercase hover:bg-ink transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+              >
+                {paying ? (<><Loader2 className="w-4 h-4 animate-spin" /> Sending…</>) : "Send booking request"}
+              </button>
+            )}
+
+            {showContact && onlinePayments && (
               <PaypalWallet
                 amount={payNow + tipCents / 100}
                 label={tour.title}
@@ -725,6 +758,7 @@ export function TourBookingPanel({
 
 
 
+            {onlinePayments && (
             <button
               onClick={() => { trackBookingCtaClick("tour_booking_panel_reserve", tour); handleRequest(); }}
               disabled={paying || requesting || !canContinue}
@@ -736,6 +770,7 @@ export function TourBookingPanel({
                 <>Reserve now, pay later</>
               )}
             </button>
+            )}
 
             <WhatsappInline
               location="tour_booking_panel"
@@ -753,21 +788,17 @@ export function TourBookingPanel({
                     title: "Zero-risk booking",
                     body: "Cancel up to 24h before for a full refund.",
                   },
-                  {
-                    Icon: Wallet,
-                    title: "Flexible payment",
-                    body: "Pay from 20% today, the rest on the day of the tour.",
-                  },
-                  {
-                    Icon: Umbrella,
-                    title: "Weather guarantee",
-                    body: "Free reschedule or refund if the weather turns bad.",
-                  },
-                  {
-                    Icon: Lock,
-                    title: "Secure checkout",
-                    body: "Encrypted payment through PayPal — cards accepted.",
-                  },
+                  ...(onlinePayments
+                    ? [
+                        { Icon: Wallet, title: "Flexible payment", body: "Pay from 20% today, the rest on the day of the tour." },
+                        { Icon: Lock, title: "Secure checkout", body: "Encrypted online payment, cards accepted." },
+                      ]
+                    : [
+                        { Icon: Wallet, title: "No payment now", body: "We confirm your booking personally first." },
+                        hotelPickupFeeCents > 0
+                          ? { Icon: Umbrella, title: "Door-to-door", body: "Pick-up from your hotel in central Amsterdam." }
+                          : { Icon: Umbrella, title: "Pick-up included", body: "From your hotel in central Amsterdam." },
+                      ]),
                 ].map(({ Icon, title, body }) => (
                   <li key={title} className="flex items-start gap-2.5">
                     <Icon className="mt-[2px] h-4 w-4 text-gold shrink-0" strokeWidth={1.75} />
@@ -780,7 +811,9 @@ export function TourBookingPanel({
             </div>
 
             <p className="text-[10px] text-center text-body italic">
-              {showContact
+              {!onlinePayments
+                ? "No payment now · free cancellation up to 24h before the tour"
+                : showContact
                 ? "Secure payment · free cancellation up to 24h before the tour"
                 : "No payment required yet — reserve and pay within 24h"}
             </p>

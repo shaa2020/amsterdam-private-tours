@@ -37,6 +37,8 @@ const checkoutInput = z.object({
   idempotency_key: z.string().trim().min(8).max(100).optional().nullable(),
   /** Optional gratuity for the guide, charged with this payment but never part of the fare. */
   tip_cents: z.number().int().min(0).max(100000).optional().nullable(),
+  /** Optional extras (ids from lib/addons), priced on the server. */
+  addons: z.array(z.string().max(40)).max(10).optional().nullable(),
 });
 
 
@@ -118,7 +120,11 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     });
     const appliedPickupFeeCents = wantsHotelPickup ? (serverQuote?.pickupFeeCents ?? 0) : 0;
     const chosenOption = serverQuote?.option ?? null;
-    const amountCents = serverQuote?.totalCents ?? data.amount;
+    const { addonsTotalCents, addonsSummary, cleanAddonIds } = await import("./addons");
+    const addonIds = cleanAddonIds(data.addons);
+    const addonCents = addonsTotalCents(addonIds);
+    const addonNote = addonsSummary(addonIds);
+    const amountCents = (serverQuote?.totalCents ?? data.amount) + (serverQuote ? addonCents : 0);
     const guestCount = serverQuote?.guests ?? data.guests;
 
     // Promo code: re-validate server-side and reduce the payable amount.
@@ -196,6 +202,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           wantsHotelPickup
             ? `Hotel pickup: ${data.pickup_place_name || "address to confirm"}${data.pickup_address ? ` — ${data.pickup_address}` : ""} (+€${(appliedPickupFeeCents / 100).toFixed(2)})`
             : null,
+          addonNote,
           discountCode ? `Promo code ${discountCode} applied (−€${(discountCents / 100).toFixed(2)})` : null,
           depositNote,
           data.notes,
@@ -247,6 +254,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
             ? [{ label: "Duration", value: chosenOption.durationLabel }]
             : []),
           { label: "Guests", value: String(guestCount) },
+          ...(addonNote ? [{ label: "Extras", value: addonNote.replace(/^Extras: /, "") }] : []),
           { label: "Total", value: `€${(payableCents / 100).toFixed(2)}` },
         ],
         ctaLabel: "Open bookings",

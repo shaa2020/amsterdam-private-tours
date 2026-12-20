@@ -171,6 +171,8 @@ export type SiteBrand = {
   hotelPickupFeeCents: number;
   /** True when visitors can pay online (a payment provider is connected). */
   onlinePayments: boolean;
+  /** "Meet your driver" profile; null until a photo and text are set. */
+  driver: { name: string; photoUrl: string; bio: string } | null;
   bookingCutoffHours: number;
   offerBar: OfferBar;
   promoBanner: PromoBanner;
@@ -222,6 +224,14 @@ export function mapSiteBrand(data: any): SiteBrand {
     hotelPickupFeeCents:
       Number((data as any)?.hotel_pickup_fee_cents ?? DEFAULT_HOTEL_PICKUP_FEE_CENTS) || 0,
     onlinePayments: (data as any)?.online_payments === true,
+    driver:
+      (data as any)?.driver_photo_url && (data as any)?.driver_bio
+        ? {
+            name: String((data as any)?.driver_name || ""),
+            photoUrl: versionedUrl((data as any).driver_photo_url, stamp) as string,
+            bio: String((data as any).driver_bio),
+          }
+        : null,
     bookingCutoffHours: Number.isFinite(Number((data as any)?.booking_cutoff_hours)) ? Number((data as any)?.booking_cutoff_hours) : 3,
     offerBar: mapOfferBar(data),
     promoBanner: mapPromoBanner(data),
@@ -273,6 +283,7 @@ export function useSiteBrand() {
       customTour: DEFAULT_CUSTOM_TOUR,
       hotelPickupFeeCents: DEFAULT_HOTEL_PICKUP_FEE_CENTS,
       onlinePayments: false,
+      driver: null,
       bookingCutoffHours: 3,
       offerBar: DEFAULT_OFFER_BAR,
       promoBanner: DEFAULT_PROMO_BANNER,
@@ -295,6 +306,7 @@ export function useSiteBrand() {
     customTour: query.data?.customTour ?? DEFAULT_CUSTOM_TOUR,
     hotelPickupFeeCents: query.data?.hotelPickupFeeCents ?? DEFAULT_HOTEL_PICKUP_FEE_CENTS,
     onlinePayments: query.data?.onlinePayments ?? false,
+    driver: query.data?.driver ?? null,
     bookingCutoffHours: query.data?.bookingCutoffHours ?? 3,
     offerBar: query.data?.offerBar ?? DEFAULT_OFFER_BAR,
     promoBanner: query.data?.promoBanner ?? DEFAULT_PROMO_BANNER,

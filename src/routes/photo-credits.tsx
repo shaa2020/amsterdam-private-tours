@@ -14,6 +14,8 @@ const PHOTOS = [
   { file: "delft.jpg", place: "Delft market square", author: "Michielverbeek", license: "CC BY-SA 4.0", src: "https://commons.wikimedia.org/wiki/File:Delft,_het_stadhuis_op_de_Markt_RM11901_foto8_2016-03-13_10.01.jpg" },
   { file: "kinderdijk.jpg", place: "Kinderdijk windmills", author: "Tarod", license: "CC BY-SA 3.0 NL", src: "https://commons.wikimedia.org/wiki/File:The_windmills_of_Kinderdijk.JPG" },
   { file: "amsterdam-canals.jpg", place: "Damrak, Amsterdam", author: "Basile Morin", license: "CC BY-SA 4.0", src: "https://commons.wikimedia.org/wiki/File:Colorful_canal_houses_at_golden_hour_in_Damrak_avenue_Amsterdam_the_Netherlands.jpg" },
+  { file: "bruges.jpg", place: "Groenerei, Bruges", author: "Dietmar Rabich", license: "CC BY-SA 4.0", src: "https://commons.wikimedia.org/wiki/File:Br%C3%BCgge_(B),_Groenerei_--_2018_--_8493-7.jpg" },
+  { file: "haarlem.jpg", place: "Windmill De Adriaan, Haarlem", author: "Joana Kruse", license: "CC BY-SA 4.0", src: "https://commons.wikimedia.org/wiki/File:De_Adriaan_-_Haarlem.jpg" },
   { file: "highway.jpg", place: "Dutch motorway", author: "Marc Ryckaert", license: "CC BY 3.0", src: "https://commons.wikimedia.org/wiki/File:A50_bij_Woeste_Hoeve_R01.jpg" },
 ];
 

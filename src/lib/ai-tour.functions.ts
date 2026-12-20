@@ -30,6 +30,8 @@ const CATEGORY_SLUGS = [
   "keukenhof",
   "city",
   "cruise",
+  "abroad",
+  "seasonal",
   "airport",
   "custom",
 ] as const;
@@ -105,7 +107,7 @@ STRICT RULES:
 - Do not call the tour "private" unless the notes say private. Do not mention hotel pickup unless the notes say so.
 - Natural, professional, SEO-friendly English for tourists. No exaggeration, no marketing fluff, no emojis.
 - Correct misspelled Dutch place names to their proper form (e.g. "westerkerk" -> "Westerkerk", "zaanse schans" -> "Zaanse Schans", "magere brug" -> "Magere Brug (Skinny Bridge)").
-- category_slug must be one of: countryside, cities, keukenhof, city, cruise, airport, custom. Choose the best fit.
+- category_slug must be one of: countryside, cities, keukenhof, city, cruise, abroad, seasonal, airport, custom. Choose the best fit.
 - duration: short human label like "1 Hour", "90 Minutes", "2 Hours" matching the notes.
 - slug: lowercase, hyphenated, ascii only.
 - highlights: one short line per stop or key feature, no numbering.

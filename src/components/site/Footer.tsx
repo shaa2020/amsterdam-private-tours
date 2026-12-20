@@ -97,6 +97,7 @@ export function Footer() {
             <li><Link to="/tours" className="hover:text-gold transition-colors">Tours</Link></li>
             <li><Link to="/tours/custom" className="hover:text-gold transition-colors">Build Your Tour</Link></li>
             <li><Link to="/booking/manage" className="hover:text-gold transition-colors">Manage Booking</Link></li>
+            <li><Link to="/gift-vouchers" className="hover:text-gold transition-colors">Gift Vouchers</Link></li>
           </ul>
         </div>
 
@@ -106,6 +107,7 @@ export function Footer() {
             <li><Link to="/about" className="hover:text-gold transition-colors">About Us</Link></li>
             <li><Link to="/reviews" className="hover:text-gold transition-colors">Reviews</Link></li>
             <li><Link to="/faq" className="hover:text-gold transition-colors">FAQ</Link></li>
+            <li><Link to="/journal" className="hover:text-gold transition-colors">Travel guides</Link></li>
             <li><Link to="/contact" className="hover:text-gold transition-colors">Get in touch</Link></li>
           </ul>
         </div>

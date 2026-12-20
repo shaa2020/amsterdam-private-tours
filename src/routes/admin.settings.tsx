@@ -4,6 +4,7 @@ import { DEFAULT_GROUP_TIERS, parseGroupTiers, type GroupTier } from "@/lib/pric
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { DriverSettings } from "@/components/admin/DriverSettings";
 import { BrandLogo } from "@/components/site/BrandLogo";
 import { uploadMediaFile } from "@/lib/admin-helpers";
 import { versionedUrl } from "@/lib/media";
@@ -385,6 +386,7 @@ function AdminSettings() {
 
       {tab === "homepage" && (
         <div className="space-y-6">
+          <DriverSettings cardClass={card} />
           <section className={card}>
             <div>
               <p className="text-sm font-semibold text-foreground">Website images</p>

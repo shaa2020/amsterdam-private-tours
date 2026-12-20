@@ -30,6 +30,8 @@ import { trackBookingStart, trackWhatsappClick } from "@/lib/analytics";
 import { PaypalWallet } from "@/components/site/PaypalWallet";
 import { TipChips, PaySummary } from "@/components/site/TipChips";
 import { PickupSelector } from "@/components/site/PickupSelector";
+import { AddonPicker } from "@/components/site/AddonPicker";
+import { addonsTotalCents, addonsSummary } from "@/lib/addons";
 import { pickupSummary, type PickupSelection } from "@/lib/meetup-points";
 import { useCheckoutDraft } from "@/lib/checkout-draft";
 import { isTooSoon, tooSoonMessage } from "@/lib/booking-cutoff";
@@ -66,6 +68,7 @@ export function BookingModal({
   const [submitted, setSubmitted] = useState(false);
   const [paying, setPaying] = useState(false);
   const [pickupChoice, setPickupChoice] = useState<PickupSelection | null>(null);
+  const [addons, setAddons] = useState<string[]>([]);
   const pickup = pickupChoice?.type === "hotel";
   const [idempotencySeed] = useState(() => newIdempotencySeed("bk"));
 
@@ -139,7 +142,8 @@ export function BookingModal({
     pickupFee: hotelPickupFeeCents / 100,
     pickupRequested: pickup,
   });
-  const total = q.total;
+  const addonsCharge = addonsTotalCents(addons) / 100;
+  const total = Math.round((q.total + addonsCharge) * 100) / 100;
   const payNow = depositPct >= 100 ? total : Math.round((total * depositPct)) / 100;
   const balanceDue = Math.round((total - payNow) * 100) / 100;
 
@@ -148,6 +152,7 @@ export function BookingModal({
     setTime(""); setGuests(defaultGuests && defaultGuests > 0 ? defaultGuests : 2);
     setOptionId(null);
     setPickupChoice(null);
+    setAddons([]);
     setName(""); setContact(""); setPhone(""); setSubmitted(false); setPaying(false);
     setTipCents(0); setDepositPct(100);
   };
@@ -179,6 +184,7 @@ export function BookingModal({
       pickupChoice ? `Pickup: ${pickupSummary(pickupChoice)}` : null,
       pickupChoice?.type === "hotel" ? `Address: ${pickupChoice.address}` : null,
       pickup ? `Hotel pickup fee: +€${(hotelPickupFeeCents / 100).toFixed(0)}` : null,
+      addonsSummary(addons),
       `Estimated total: €${total}`,
       ``,
       `Name: ${name}`,
@@ -220,6 +226,7 @@ export function BookingModal({
           amount: total * 100,
           image_url: tour.image?.startsWith("http") ? tour.image : null,
           tour_option_id: selectedOption?.id ?? null,
+          addons,
           tip_cents: tipCents,
           deposit_pct: depositPct,
           ...pickupPayload,
@@ -257,6 +264,7 @@ export function BookingModal({
         amount: total * 100,
         image_url: tour.image?.startsWith("http") ? tour.image : null,
         tour_option_id: selectedOption?.id ?? null,
+          addons,
         tip_cents: tipCents,
         deposit_pct: depositPct,
         ...pickupPayload,
@@ -470,6 +478,12 @@ export function BookingModal({
                 onChange={setPickupChoice}
               />
 
+              <AddonPicker
+                value={addons}
+                onChange={setAddons}
+                transfer={/airport|transfer/i.test(`${tour.categorySlug} ${tour.slug}`)}
+              />
+
               {/* Contact */}
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -516,6 +530,12 @@ export function BookingModal({
                   <div className="flex justify-between text-xs text-body">
                     <span>Hotel pickup &amp; drop-off</span>
                     <span>€{q.pickup.toFixed(2)}</span>
+                  </div>
+                )}
+                {addonsCharge > 0 && (
+                  <div className="flex justify-between text-xs text-body">
+                    <span>Extras</span>
+                    <span>€{addonsCharge.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex items-end justify-between">

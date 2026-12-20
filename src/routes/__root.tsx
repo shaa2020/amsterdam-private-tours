@@ -132,6 +132,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
     ],
     scripts: [
       ...(gtagSrc ? [{ src: gtagSrc, async: true }, { children: gtagInitScript }] : []),
+      // Cloudflare Web Analytics: free, cookie-free visitor statistics.
+      {
+        src: "https://static.cloudflareinsights.com/beacon.min.js",
+        defer: true,
+        "data-cf-beacon": '{"token": "9a896258ac7f478cb7a304bf03ef2534"}',
+      },
       ...(gtmHeadScript ? [{ children: gtmHeadScript }] : []),
 
       {

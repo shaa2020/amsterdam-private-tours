@@ -1,3 +1,4 @@
+import { MeetYourDriver } from "@/components/site/MeetYourDriver";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Car, Check, Clock, MapPin, ShieldCheck, Users } from "lucide-react";
 import { useSiteBrand } from "@/lib/brand";
@@ -120,6 +121,8 @@ function AboutPage() {
       </section>
 
       {/* ===== Promises ===== */}
+      <MeetYourDriver />
+
       <section className="border-y border-border bg-cloud/50">
         <div className="container-x py-14 md:py-20">
           <h2 className="font-display text-[28px] md:text-[36px] font-semibold text-ink tracking-[-0.02em] mb-10 md:mb-12 max-w-lg">

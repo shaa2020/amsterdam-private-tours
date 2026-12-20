@@ -71,6 +71,7 @@ export const requestBooking = createServerFn({ method: "POST" })
         amount: z.number().int().min(0).max(500000),
         tour_option_id: z.string().uuid().optional().nullable(),
         tip_cents: z.number().int().min(0).max(100000).optional().nullable(),
+        addons: z.array(z.string().max(40)).max(10).optional().nullable(),
       })
       .parse(data),
   )
@@ -127,6 +128,7 @@ export const requestBooking = createServerFn({ method: "POST" })
           "Reserve now, pay later request (24h hold).",
           data.time ? `Preferred time: ${data.time}` : null,
           option?.duration_label ? `Duration: ${option.duration_label}` : null,
+          (await import("./addons")).addonsSummary(data.addons),
           data.notes,
         ]
           .filter(Boolean)

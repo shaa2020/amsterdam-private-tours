@@ -271,7 +271,9 @@ export const tourCategories = [
   { slug: "keukenhof", title: "Tulip Season" },
   { slug: "city", title: "Amsterdam City Tours" },
   { slug: "cruise", title: "Cruise Shore Excursions" },
-  { slug: "airport", title: "Airport Transfers" },
+  { slug: "abroad", title: "Belgium & Germany" },
+  { slug: "seasonal", title: "Seasonal Specials" },
+  { slug: "airport", title: "Airport & Layovers" },
   { slug: "custom", title: "Custom Tours" },
 ];
 

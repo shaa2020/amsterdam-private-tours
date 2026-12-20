@@ -14,17 +14,17 @@ import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: `Contact & WhatsApp — ${BRAND_NAME}` },
+      { title: `Contact us — ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Talk to our team in Amsterdam by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
+          "Talk to our team in Amsterdam by email or the form below. We reply to most enquiries within a few hours.",
       },
-      { property: "og:title", content: `Contact & WhatsApp — ${BRAND_NAME}` },
+      { property: "og:title", content: `Contact us — ${BRAND_NAME}` },
       {
         property: "og:description",
         content:
-          "WhatsApp, phone, email or form — reach our team in Amsterdam and get a reply within hours.",
+          "Email or the form below — reach our team in Amsterdam and get a reply within hours.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,7 +93,7 @@ function ContactPage() {
     }
     setSending(false);
     if (failed) {
-      toast.error("We couldn't send your message. Please try WhatsApp or email us directly.");
+      toast.error("We couldn't send your message. Please email us directly.");
       return;
     }
     trackContactFormSubmit("contact_page");

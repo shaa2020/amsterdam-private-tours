@@ -1,3 +1,4 @@
+import { ArticleBody } from "@/components/site/ArticleBody";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Nav } from "@/components/site/Nav";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -173,11 +174,7 @@ function JournalPostPage() {
         <section className="container-x py-10 md:py-14">
           <div className="max-w-3xl mx-auto">
             <p className="text-lg md:text-xl leading-relaxed text-ink/85 mb-8">{post.excerpt}</p>
-            <div className="space-y-6 text-base leading-8 text-body">
-              {post.content.map((paragraph: string, i: number) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-            </div>
+            <ArticleBody paragraphs={post.content} />
           </div>
         </section>
 

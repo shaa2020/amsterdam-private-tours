@@ -43,6 +43,8 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
     { to: "/reviews", label: "Reviews", desktop: true },
     { to: "/faq", label: "FAQ", desktop: true },
     { to: "/contact", label: "Contact", desktop: true },
+    { to: "/gift-vouchers", label: "Gift vouchers", desktop: false },
+    { to: "/journal", label: "Travel guides", desktop: false },
     { to: "/amsterdam-guide", label: "Amsterdam guide", desktop: false },
     { to: "/booking/manage", label: "Manage booking", desktop: false },
   ] as const;

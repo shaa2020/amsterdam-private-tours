@@ -6,7 +6,7 @@ import { useAdminBadges } from "@/lib/admin-stats";
 import { PushNotifications } from "@/components/admin/PushNotifications";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminPromotions, isPromotionLive } from "@/lib/promotions";
-import {
+import { Gift,
   LayoutDashboard,
   Map,
   CalendarCheck,
@@ -86,6 +86,7 @@ const GROUPS: NavGroup[] = [
       { to: "/admin/tours", label: "Tours", icon: Map, desc: "Tours, durations, group prices", perm: "tours.manage" },
       { to: "/admin/custom-builder", label: "Custom tours", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
       { to: "/admin/discounts", label: "Discount codes", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
+      { to: "/admin/gift-vouchers", label: "Gift vouchers", icon: Gift, desc: "Requests and issued vouchers", perm: "discounts.manage" },
       { to: "/admin/promotions", label: "Promotions", icon: Megaphone, desc: "Banners and campaigns", perm: "settings.manage" },
     ],
   },

@@ -19,6 +19,7 @@ import { Route as BuildYourOwnTourRouteImport } from './routes/build-your-own-to
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GiftVouchersRouteImport } from './routes/gift-vouchers'
 import { Route as KeukenhofTulipToursRouteImport } from './routes/keukenhof-tulip-tours'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PhotoCreditsRouteImport } from './routes/photo-credits'
@@ -43,6 +44,7 @@ import { Route as AdminDestinationsRouteImport } from './routes/admin.destinatio
 import { Route as AdminDiscountsRouteImport } from './routes/admin.discounts'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminFaqsRouteImport } from './routes/admin.faqs'
+import { Route as AdminGiftVouchersRouteImport } from './routes/admin.gift-vouchers'
 import { Route as AdminGuestMessagesRouteImport } from './routes/admin.guest-messages'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -182,6 +184,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GiftVouchersRoute = GiftVouchersRouteImport.update({
+  id: '/gift-vouchers',
+  path: '/gift-vouchers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KeukenhofTulipToursRoute = KeukenhofTulipToursRouteImport.update({
   id: '/keukenhof-tulip-tours',
   path: '/keukenhof-tulip-tours',
@@ -303,6 +310,11 @@ const AdminEmailsRoute = AdminEmailsRouteImport.update({
 const AdminFaqsRoute = AdminFaqsRouteImport.update({
   id: '/admin/faqs',
   path: '/admin/faqs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGiftVouchersRoute = AdminGiftVouchersRouteImport.update({
+  id: '/admin/gift-vouchers',
+  path: '/admin/gift-vouchers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminGuestMessagesRoute = AdminGuestMessagesRouteImport.update({
@@ -759,6 +771,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
@@ -782,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/gift-vouchers': typeof AdminGiftVouchersRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -882,6 +896,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
@@ -905,6 +920,7 @@ export interface FileRoutesByTo {
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/gift-vouchers': typeof AdminGiftVouchersRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -1006,6 +1022,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
+  '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
@@ -1029,6 +1046,7 @@ export interface FileRoutesById {
   '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
+  '/admin/gift-vouchers': typeof AdminGiftVouchersRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -1131,6 +1149,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/faq'
+    | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
@@ -1154,6 +1173,7 @@ export interface FileRouteTypes {
     | '/admin/discounts'
     | '/admin/emails'
     | '/admin/faqs'
+    | '/admin/gift-vouchers'
     | '/admin/guest-messages'
     | '/admin/leads'
     | '/admin/login'
@@ -1254,6 +1274,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/faq'
+    | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
@@ -1277,6 +1298,7 @@ export interface FileRouteTypes {
     | '/admin/discounts'
     | '/admin/emails'
     | '/admin/faqs'
+    | '/admin/gift-vouchers'
     | '/admin/guest-messages'
     | '/admin/leads'
     | '/admin/login'
@@ -1377,6 +1399,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/faq'
+    | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
@@ -1400,6 +1423,7 @@ export interface FileRouteTypes {
     | '/admin/discounts'
     | '/admin/emails'
     | '/admin/faqs'
+    | '/admin/gift-vouchers'
     | '/admin/guest-messages'
     | '/admin/leads'
     | '/admin/login'
@@ -1501,6 +1525,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   FaqRoute: typeof FaqRoute
+  GiftVouchersRoute: typeof GiftVouchersRoute
   KeukenhofTulipToursRoute: typeof KeukenhofTulipToursRoute
   McpRoute: typeof McpRoute
   PhotoCreditsRoute: typeof PhotoCreditsRoute
@@ -1524,6 +1549,7 @@ export interface RootRouteChildren {
   AdminDiscountsRoute: typeof AdminDiscountsRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminFaqsRoute: typeof AdminFaqsRoute
+  AdminGiftVouchersRoute: typeof AdminGiftVouchersRoute
   AdminGuestMessagesRoute: typeof AdminGuestMessagesRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -1683,6 +1709,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift-vouchers': {
+      id: '/gift-vouchers'
+      path: '/gift-vouchers'
+      fullPath: '/gift-vouchers'
+      preLoaderRoute: typeof GiftVouchersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/keukenhof-tulip-tours': {
@@ -1851,6 +1884,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/faqs'
       fullPath: '/admin/faqs'
       preLoaderRoute: typeof AdminFaqsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/gift-vouchers': {
+      id: '/admin/gift-vouchers'
+      path: '/admin/gift-vouchers'
+      fullPath: '/admin/gift-vouchers'
+      preLoaderRoute: typeof AdminGiftVouchersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/guest-messages': {
@@ -2487,6 +2527,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   FaqRoute: FaqRoute,
+  GiftVouchersRoute: GiftVouchersRoute,
   KeukenhofTulipToursRoute: KeukenhofTulipToursRoute,
   McpRoute: McpRoute,
   PhotoCreditsRoute: PhotoCreditsRoute,
@@ -2511,6 +2552,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDiscountsRoute: AdminDiscountsRoute,
   AdminEmailsRoute: AdminEmailsRoute,
   AdminFaqsRoute: AdminFaqsRoute,
+  AdminGiftVouchersRoute: AdminGiftVouchersRoute,
   AdminGuestMessagesRoute: AdminGuestMessagesRoute,
   AdminLeadsRoute: AdminLeadsRoute,
   AdminLoginRoute: AdminLoginRoute,

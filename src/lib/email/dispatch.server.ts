@@ -61,6 +61,8 @@ const EYEBROWS: Record<string, string> = {
   review_request: "Thank you",
   custom_message: "Message from our team",
   owner_alert: "New activity",
+  gift_voucher_request: "Gift voucher",
+  gift_voucher: "A gift for you",
 };
 
 export function bookingRef(id: string, reference?: string | null) {

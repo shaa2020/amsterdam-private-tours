@@ -1,3 +1,4 @@
+import { MeetYourDriver } from "@/components/site/MeetYourDriver";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -96,6 +97,7 @@ function Index() {
         <PromoSlot placement="home_tours" />
         <GroupPrice />
         <HowItWorks />
+        <MeetYourDriver />
         <TestimonialsSection />
         <Journal />
         <Footer />
