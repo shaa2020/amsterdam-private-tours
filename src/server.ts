@@ -182,9 +182,14 @@ async function servePage(
   if (!hit) return renderAndStore(request, key, render);
   const age = (Date.now() - Number(hit.headers.get("x-rendered-at") ?? 0)) / 1000;
   if (age > FRESH_SECONDS) {
-    const refresh = renderAndStore(request, key, render).catch(() => undefined);
+    const refresh = renderAndStore(request, key, render)
+      .then((r) => {
+        if (r.headers.get("x-page-cache") !== "MISS") console.warn("page refresh not stored", key.url, r.status);
+      })
+      .catch((e) => console.error("page refresh failed", key.url, e));
     const wait = (ctx as WaitCtx | undefined)?.waitUntil;
     if (wait) wait.call(ctx, refresh);
+    else console.warn("no waitUntil on ctx");
   }
   const headers = new Headers(hit.headers);
   headers.set("cache-control", "public, max-age=0, must-revalidate");
