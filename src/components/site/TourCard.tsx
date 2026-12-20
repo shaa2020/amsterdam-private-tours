@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LocalPrice } from "@/components/site/LocalPrice";
 import { Users, Umbrella, MapPin } from "lucide-react";
 import type { Tour } from "@/lib/cms";
 import { tourPricing } from "@/lib/cms";
@@ -68,7 +69,9 @@ export function TourCard({ tour }: { tour: Tour; offset?: boolean }) {
             ) : (
               <span className="text-gold font-display font-bold text-xl">€{pricing.current}</span>
             )}
-            <span className="block text-[10px] text-body mt-0.5">{priceUnitShort(tour.perPersonPricing)}</span>
+            <span className="block text-[10px] text-body mt-0.5">
+              {priceUnitShort(tour.perPersonPricing)} <LocalPrice eur={Number(pricing.current)} className="text-body/70" />
+            </span>
           </div>
           <span className="text-[11px] font-semibold uppercase tracking-widest text-ink/60 group-hover:text-gold transition">View →</span>
         </div>

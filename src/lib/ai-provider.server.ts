@@ -104,3 +104,30 @@ export function aiHttpError(status: number, body: string) {
     return new Error("The AI key was refused. Check the AI_API_KEY secret.");
   return new Error(`AI request failed (${status}). ${body.slice(0, 300)}`);
 }
+
+/** Plain-text chat answer (website assistant). Same provider order as aiJson. */
+export async function aiText(messages: Message[], maxTokens = 500): Promise<string> {
+  const ai = aiEndpoint();
+  if (ai) {
+    const res = await fetch(ai.url, {
+      method: "POST",
+      headers: ai.headers,
+      body: JSON.stringify({ model: ai.model, messages, max_tokens: maxTokens }),
+    });
+    if (!res.ok) throw aiHttpError(res.status, await res.text());
+    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    return json.choices?.[0]?.message?.content?.trim() || "";
+  }
+  let binding: { run: (model: string, input: unknown) => Promise<unknown> } | undefined;
+  try {
+    const workersMod = "cloudflare:workers";
+    const { env } = (await import(/* @vite-ignore */ workersMod)) as { env: Record<string, any> };
+    binding = env["AI"];
+  } catch {
+    binding = undefined;
+  }
+  if (!binding) throw aiNotConfiguredError();
+  const out = await binding.run(WORKERS_AI_MODEL, { messages, max_tokens: maxTokens });
+  const response = (out as { response?: unknown })?.response;
+  return typeof response === "string" ? response.trim() : "";
+}

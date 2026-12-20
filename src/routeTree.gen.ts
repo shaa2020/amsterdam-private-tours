@@ -18,14 +18,18 @@ import { Route as BookDirectRouteImport } from './routes/book-direct'
 import { Route as BuildYourOwnTourRouteImport } from './routes/build-your-own-tour'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as EasyPaceToursReducedMobilityRouteImport } from './routes/easy-pace-tours-reduced-mobility'
+import { Route as FamilyPrivateToursAmsterdamRouteImport } from './routes/family-private-tours-amsterdam'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GiftVouchersRouteImport } from './routes/gift-vouchers'
 import { Route as KeukenhofTulipToursRouteImport } from './routes/keukenhof-tulip-tours'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PhotoCreditsRouteImport } from './routes/photo-credits'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProposalAnniversaryToursRouteImport } from './routes/proposal-anniversary-tours'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SchipholLayoverToursRouteImport } from './routes/schiphol-layover-tours'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -112,6 +116,8 @@ import { Route as BookingPayIdRouteImport } from './routes/booking.pay.$id'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AdminOpsJobsIndexRouteImport } from './routes/admin.ops.jobs.index'
 import { Route as AdminOpsJobsIdRouteImport } from './routes/admin.ops.jobs.$id'
+import { Route as ApiPublicCalendarTokenRouteImport } from './routes/api/public/calendar/$token'
+import { Route as ApiPublicCronAutomationRouteImport } from './routes/api/public/cron/automation'
 import { Route as ApiPublicCronBookingEmailsRouteImport } from './routes/api/public/cron/booking-emails'
 import { Route as ApiPublicCronSiteStatusRouteImport } from './routes/api/public/cron/site-status'
 import { Route as ApiPublicPaymentsMollieRouteImport } from './routes/api/public/payments/mollie'
@@ -179,6 +185,18 @@ const CookiesRoute = CookiesRouteImport.update({
   path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EasyPaceToursReducedMobilityRoute =
+  EasyPaceToursReducedMobilityRouteImport.update({
+    id: '/easy-pace-tours-reduced-mobility',
+    path: '/easy-pace-tours-reduced-mobility',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const FamilyPrivateToursAmsterdamRoute =
+  FamilyPrivateToursAmsterdamRouteImport.update({
+    id: '/family-private-tours-amsterdam',
+    path: '/family-private-tours-amsterdam',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -209,6 +227,12 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProposalAnniversaryToursRoute =
+  ProposalAnniversaryToursRouteImport.update({
+    id: '/proposal-anniversary-tours',
+    path: '/proposal-anniversary-tours',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
@@ -217,6 +241,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchipholLayoverToursRoute = SchipholLayoverToursRouteImport.update({
+  id: '/schiphol-layover-tours',
+  path: '/schiphol-layover-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -653,6 +682,16 @@ const AdminOpsJobsIdRoute = AdminOpsJobsIdRouteImport.update({
   path: '/admin/ops/jobs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCalendarTokenRoute = ApiPublicCalendarTokenRouteImport.update({
+  id: '/api/public/calendar/$token',
+  path: '/api/public/calendar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCronAutomationRoute = ApiPublicCronAutomationRouteImport.update({
+  id: '/api/public/cron/automation',
+  path: '/api/public/cron/automation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCronBookingEmailsRoute =
   ApiPublicCronBookingEmailsRouteImport.update({
     id: '/api/public/cron/booking-emails',
@@ -770,14 +809,18 @@ export interface FileRoutesByFullPath {
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/easy-pace-tours-reduced-mobility': typeof EasyPaceToursReducedMobilityRoute
+  '/family-private-tours-amsterdam': typeof FamilyPrivateToursAmsterdamRoute
   '/faq': typeof FaqRoute
   '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
+  '/proposal-anniversary-tours': typeof ProposalAnniversaryToursRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schiphol-layover-tours': typeof SchipholLayoverToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -863,6 +906,8 @@ export interface FileRoutesByFullPath {
   '/admin/tours/': typeof AdminToursIndexRoute
   '/admin/web-intel/': typeof AdminWebIntelIndexRoute
   '/admin/ops/jobs/$id': typeof AdminOpsJobsIdRoute
+  '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
+  '/api/public/cron/automation': typeof ApiPublicCronAutomationRoute
   '/api/public/cron/booking-emails': typeof ApiPublicCronBookingEmailsRoute
   '/api/public/cron/site-status': typeof ApiPublicCronSiteStatusRoute
   '/api/public/payments/mollie': typeof ApiPublicPaymentsMollieRoute
@@ -895,14 +940,18 @@ export interface FileRoutesByTo {
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/easy-pace-tours-reduced-mobility': typeof EasyPaceToursReducedMobilityRoute
+  '/family-private-tours-amsterdam': typeof FamilyPrivateToursAmsterdamRoute
   '/faq': typeof FaqRoute
   '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
+  '/proposal-anniversary-tours': typeof ProposalAnniversaryToursRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schiphol-layover-tours': typeof SchipholLayoverToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -988,6 +1037,8 @@ export interface FileRoutesByTo {
   '/admin/tours': typeof AdminToursIndexRoute
   '/admin/web-intel': typeof AdminWebIntelIndexRoute
   '/admin/ops/jobs/$id': typeof AdminOpsJobsIdRoute
+  '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
+  '/api/public/cron/automation': typeof ApiPublicCronAutomationRoute
   '/api/public/cron/booking-emails': typeof ApiPublicCronBookingEmailsRoute
   '/api/public/cron/site-status': typeof ApiPublicCronSiteStatusRoute
   '/api/public/payments/mollie': typeof ApiPublicPaymentsMollieRoute
@@ -1021,14 +1072,18 @@ export interface FileRoutesById {
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/easy-pace-tours-reduced-mobility': typeof EasyPaceToursReducedMobilityRoute
+  '/family-private-tours-amsterdam': typeof FamilyPrivateToursAmsterdamRoute
   '/faq': typeof FaqRoute
   '/gift-vouchers': typeof GiftVouchersRoute
   '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
   '/mcp': typeof McpRoute
   '/photo-credits': typeof PhotoCreditsRoute
   '/privacy': typeof PrivacyRoute
+  '/proposal-anniversary-tours': typeof ProposalAnniversaryToursRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schiphol-layover-tours': typeof SchipholLayoverToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1114,6 +1169,8 @@ export interface FileRoutesById {
   '/admin/tours/': typeof AdminToursIndexRoute
   '/admin/web-intel/': typeof AdminWebIntelIndexRoute
   '/admin/ops/jobs/$id': typeof AdminOpsJobsIdRoute
+  '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
+  '/api/public/cron/automation': typeof ApiPublicCronAutomationRoute
   '/api/public/cron/booking-emails': typeof ApiPublicCronBookingEmailsRoute
   '/api/public/cron/site-status': typeof ApiPublicCronSiteStatusRoute
   '/api/public/payments/mollie': typeof ApiPublicPaymentsMollieRoute
@@ -1148,14 +1205,18 @@ export interface FileRouteTypes {
     | '/build-your-own-tour'
     | '/contact'
     | '/cookies'
+    | '/easy-pace-tours-reduced-mobility'
+    | '/family-private-tours-amsterdam'
     | '/faq'
     | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
     | '/privacy'
+    | '/proposal-anniversary-tours'
     | '/reviews'
     | '/robots.txt'
+    | '/schiphol-layover-tours'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -1241,6 +1302,8 @@ export interface FileRouteTypes {
     | '/admin/tours/'
     | '/admin/web-intel/'
     | '/admin/ops/jobs/$id'
+    | '/api/public/calendar/$token'
+    | '/api/public/cron/automation'
     | '/api/public/cron/booking-emails'
     | '/api/public/cron/site-status'
     | '/api/public/payments/mollie'
@@ -1273,14 +1336,18 @@ export interface FileRouteTypes {
     | '/build-your-own-tour'
     | '/contact'
     | '/cookies'
+    | '/easy-pace-tours-reduced-mobility'
+    | '/family-private-tours-amsterdam'
     | '/faq'
     | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
     | '/privacy'
+    | '/proposal-anniversary-tours'
     | '/reviews'
     | '/robots.txt'
+    | '/schiphol-layover-tours'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -1366,6 +1433,8 @@ export interface FileRouteTypes {
     | '/admin/tours'
     | '/admin/web-intel'
     | '/admin/ops/jobs/$id'
+    | '/api/public/calendar/$token'
+    | '/api/public/cron/automation'
     | '/api/public/cron/booking-emails'
     | '/api/public/cron/site-status'
     | '/api/public/payments/mollie'
@@ -1398,14 +1467,18 @@ export interface FileRouteTypes {
     | '/build-your-own-tour'
     | '/contact'
     | '/cookies'
+    | '/easy-pace-tours-reduced-mobility'
+    | '/family-private-tours-amsterdam'
     | '/faq'
     | '/gift-vouchers'
     | '/keukenhof-tulip-tours'
     | '/mcp'
     | '/photo-credits'
     | '/privacy'
+    | '/proposal-anniversary-tours'
     | '/reviews'
     | '/robots.txt'
+    | '/schiphol-layover-tours'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -1491,6 +1564,8 @@ export interface FileRouteTypes {
     | '/admin/tours/'
     | '/admin/web-intel/'
     | '/admin/ops/jobs/$id'
+    | '/api/public/calendar/$token'
+    | '/api/public/cron/automation'
     | '/api/public/cron/booking-emails'
     | '/api/public/cron/site-status'
     | '/api/public/payments/mollie'
@@ -1524,14 +1599,18 @@ export interface RootRouteChildren {
   BuildYourOwnTourRoute: typeof BuildYourOwnTourRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
+  EasyPaceToursReducedMobilityRoute: typeof EasyPaceToursReducedMobilityRoute
+  FamilyPrivateToursAmsterdamRoute: typeof FamilyPrivateToursAmsterdamRoute
   FaqRoute: typeof FaqRoute
   GiftVouchersRoute: typeof GiftVouchersRoute
   KeukenhofTulipToursRoute: typeof KeukenhofTulipToursRoute
   McpRoute: typeof McpRoute
   PhotoCreditsRoute: typeof PhotoCreditsRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProposalAnniversaryToursRoute: typeof ProposalAnniversaryToursRoute
   ReviewsRoute: typeof ReviewsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SchipholLayoverToursRoute: typeof SchipholLayoverToursRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -1617,6 +1696,8 @@ export interface RootRouteChildren {
   AdminToursIndexRoute: typeof AdminToursIndexRoute
   AdminWebIntelIndexRoute: typeof AdminWebIntelIndexRoute
   AdminOpsJobsIdRoute: typeof AdminOpsJobsIdRoute
+  ApiPublicCalendarTokenRoute: typeof ApiPublicCalendarTokenRoute
+  ApiPublicCronAutomationRoute: typeof ApiPublicCronAutomationRoute
   ApiPublicCronBookingEmailsRoute: typeof ApiPublicCronBookingEmailsRoute
   ApiPublicCronSiteStatusRoute: typeof ApiPublicCronSiteStatusRoute
   ApiPublicPaymentsMollieRoute: typeof ApiPublicPaymentsMollieRoute
@@ -1704,6 +1785,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/easy-pace-tours-reduced-mobility': {
+      id: '/easy-pace-tours-reduced-mobility'
+      path: '/easy-pace-tours-reduced-mobility'
+      fullPath: '/easy-pace-tours-reduced-mobility'
+      preLoaderRoute: typeof EasyPaceToursReducedMobilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family-private-tours-amsterdam': {
+      id: '/family-private-tours-amsterdam'
+      path: '/family-private-tours-amsterdam'
+      fullPath: '/family-private-tours-amsterdam'
+      preLoaderRoute: typeof FamilyPrivateToursAmsterdamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -1746,6 +1841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proposal-anniversary-tours': {
+      id: '/proposal-anniversary-tours'
+      path: '/proposal-anniversary-tours'
+      fullPath: '/proposal-anniversary-tours'
+      preLoaderRoute: typeof ProposalAnniversaryToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
@@ -1758,6 +1860,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schiphol-layover-tours': {
+      id: '/schiphol-layover-tours'
+      path: '/schiphol-layover-tours'
+      fullPath: '/schiphol-layover-tours'
+      preLoaderRoute: typeof SchipholLayoverToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -2362,6 +2471,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOpsJobsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar/$token': {
+      id: '/api/public/calendar/$token'
+      path: '/api/public/calendar/$token'
+      fullPath: '/api/public/calendar/$token'
+      preLoaderRoute: typeof ApiPublicCalendarTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/automation': {
+      id: '/api/public/cron/automation'
+      path: '/api/public/cron/automation'
+      fullPath: '/api/public/cron/automation'
+      preLoaderRoute: typeof ApiPublicCronAutomationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/booking-emails': {
       id: '/api/public/cron/booking-emails'
       path: '/api/public/cron/booking-emails'
@@ -2526,14 +2649,18 @@ const rootRouteChildren: RootRouteChildren = {
   BuildYourOwnTourRoute: BuildYourOwnTourRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
+  EasyPaceToursReducedMobilityRoute: EasyPaceToursReducedMobilityRoute,
+  FamilyPrivateToursAmsterdamRoute: FamilyPrivateToursAmsterdamRoute,
   FaqRoute: FaqRoute,
   GiftVouchersRoute: GiftVouchersRoute,
   KeukenhofTulipToursRoute: KeukenhofTulipToursRoute,
   McpRoute: McpRoute,
   PhotoCreditsRoute: PhotoCreditsRoute,
   PrivacyRoute: PrivacyRoute,
+  ProposalAnniversaryToursRoute: ProposalAnniversaryToursRoute,
   ReviewsRoute: ReviewsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SchipholLayoverToursRoute: SchipholLayoverToursRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
@@ -2620,6 +2747,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminToursIndexRoute: AdminToursIndexRoute,
   AdminWebIntelIndexRoute: AdminWebIntelIndexRoute,
   AdminOpsJobsIdRoute: AdminOpsJobsIdRoute,
+  ApiPublicCalendarTokenRoute: ApiPublicCalendarTokenRoute,
+  ApiPublicCronAutomationRoute: ApiPublicCronAutomationRoute,
   ApiPublicCronBookingEmailsRoute: ApiPublicCronBookingEmailsRoute,
   ApiPublicCronSiteStatusRoute: ApiPublicCronSiteStatusRoute,
   ApiPublicPaymentsMollieRoute: ApiPublicPaymentsMollieRoute,

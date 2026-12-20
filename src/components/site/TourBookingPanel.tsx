@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LocalPrice } from "@/components/site/LocalPrice";
 import { redirectToCheckout } from "@/lib/redirect-to-checkout";
 import { idempotencyKey, newIdempotencySeed } from "@/lib/idempotency";
 import { useQuery } from "@tanstack/react-query";
@@ -353,6 +354,7 @@ export function TourBookingPanel({
         <div className="flex justify-between items-baseline mb-1.5">
           <div className="flex items-baseline gap-2.5">
             <span className="font-display text-3xl text-ink leading-none">€{pricing.current}</span>
+            <LocalPrice eur={Number(pricing.current)} className="text-xs text-body" />
             {pricing.onSale && (
               <span className="text-sm text-body line-through decoration-gold/40">€{pricing.original}</span>
             )}
@@ -670,7 +672,10 @@ export function TourBookingPanel({
 
         <div className="flex justify-between items-baseline">
           <span className="text-xs text-body">Total Amount</span>
-          <span className="font-display text-2xl text-ink leading-none">€{total.toFixed(2)}</span>
+          <span className="text-right">
+            <span className="font-display text-2xl text-ink leading-none">€{total.toFixed(2)}</span>
+            <LocalPrice eur={total} className="block text-[11px] text-body mt-1" />
+          </span>
         </div>
 
         {/* Pay in full or deposit */}

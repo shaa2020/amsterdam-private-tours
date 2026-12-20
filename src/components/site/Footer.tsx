@@ -154,6 +154,10 @@ export function Footer() {
             <li><Link to="/volendam-marken-private-tours" className="hover:text-gold transition-colors">Volendam & Marken tours</Link></li>
             <li><Link to="/keukenhof-tulip-tours" className="hover:text-gold transition-colors">Keukenhof tulip tours</Link></li>
             <li><Link to="/amsterdam-cruise-port-tours" className="hover:text-gold transition-colors">Cruise port shore excursions</Link></li>
+            <li><Link to="/schiphol-layover-tours" className="hover:text-gold transition-colors">Schiphol layover tours</Link></li>
+            <li><Link to="/family-private-tours-amsterdam" className="hover:text-gold transition-colors">Family tours</Link></li>
+            <li><Link to="/proposal-anniversary-tours" className="hover:text-gold transition-colors">Proposals & anniversaries</Link></li>
+            <li><Link to="/easy-pace-tours-reduced-mobility" className="hover:text-gold transition-colors">Easy-pace tours</Link></li>
             <li><Link to="/book-direct" className="hover:text-gold transition-colors">Book direct & save</Link></li>
             <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">Private tour prices</Link></li>
           </ul>

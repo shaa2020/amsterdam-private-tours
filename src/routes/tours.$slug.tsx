@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LocalPrice } from "@/components/site/LocalPrice";
 import { useState } from "react";
 import { priceUnitShort, GROUP_MAX_GUESTS } from "@/lib/pricing";
 import { Clock, Users } from "lucide-react";
@@ -28,6 +29,89 @@ function TourViewTracker({ tour, value }: { tour: { id?: string | null; slug?: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour.slug]);
   return null;
+}
+
+/** Rich-result data for Google: product offers per duration, group price, stops. */
+function tourSchema(tour: NonNullable<ReturnType<typeof mapTour>>, url: string) {
+  const active = (tour.options ?? []).filter((o) => o.isActive !== false);
+  const prices = active.length
+    ? active.map((o) => o.salePrice ?? o.price)
+    : [tour.salePrice ?? tour.priceFrom];
+  const groupSpec = (price: number) => ({
+    "@type": "UnitPriceSpecification",
+    price,
+    priceCurrency: "EUR",
+    unitText: "per group (1–6 guests)",
+    referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: "private group" },
+  });
+  const offers = active.length
+    ? active.map((o) => ({
+        "@type": "Offer",
+        name: `${tour.title} — ${o.durationLabel}`,
+        price: o.salePrice ?? o.price,
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+        url,
+        priceSpecification: groupSpec(o.salePrice ?? o.price),
+      }))
+    : [
+        {
+          "@type": "Offer",
+          price: prices[0],
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock",
+          url,
+          priceSpecification: groupSpec(prices[0]),
+        },
+      ];
+  const stops = (tour.itinerary ?? []).filter((s) => s.title).slice(0, 12);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: tour.title,
+        description: tour.description,
+        image: tour.image,
+        category: "Private tour",
+        brand: { "@type": "Brand", name: `${BRAND_NAME}` },
+        offers: {
+          "@type": "AggregateOffer",
+          lowPrice: Math.min(...prices),
+          highPrice: Math.max(...prices),
+          offerCount: offers.length,
+          priceCurrency: "EUR",
+          offers,
+        },
+      },
+      {
+        "@type": "TouristTrip",
+        "@id": `${url}#trip`,
+        name: tour.title,
+        description: tour.description,
+        image: tour.image,
+        url,
+        touristType: ["Couples", "Families", "Small groups", "Cruise passengers"],
+        inLanguage: "en",
+        provider: { "@id": `${SITE_URL}/#org` },
+        ...(stops.length
+          ? {
+              itinerary: {
+                "@type": "ItemList",
+                numberOfItems: stops.length,
+                itemListElement: stops.map((s, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  item: { "@type": "TouristAttraction", name: s.title, description: s.detail || undefined },
+                })),
+              },
+            }
+          : {}),
+        offers: offers[0],
+      },
+    ],
+  };
 }
 
 export const Route = createFileRoute("/tours/$slug")({
@@ -67,67 +151,7 @@ export const Route = createFileRoute("/tours/$slug")({
         ? [
             {
               type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Product",
-                name: tour.title,
-                description: tour.description,
-                image: tour.image,
-                brand: { "@type": "Brand", name: `${BRAND_NAME}` },
-                offers: {
-                  "@type": "Offer",
-                  price: tour.salePrice ?? tour.priceFrom,
-                  priceCurrency: "EUR",
-                  availability: "https://schema.org/InStock",
-                  url,
-                  ...(tour.perPersonPricing !== true
-                    ? {}
-                    : {
-                        priceSpecification: {
-                          "@type": "UnitPriceSpecification",
-                          price: tour.salePrice ?? tour.priceFrom,
-                          priceCurrency: "EUR",
-                          unitText: "per person",
-                          eligibleQuantity: {
-                            "@type": "QuantitativeValue",
-                            minValue: 2,
-                            unitText: "guests",
-                          },
-                        },
-                      }),
-                },
-              }),
-            },
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "TouristTrip",
-                name: tour.title,
-                description: tour.description,
-                image: tour.image,
-                url,
-                touristType: "Leisure travellers",
-                inLanguage: "en",
-                provider: { "@id": `${SITE_URL}/#org` },
-                itinerary: {
-                  "@type": "ItemList",
-                  itemListElement: [
-                    {
-                      "@type": "ListItem",
-                      position: 1,
-                      item: { "@type": "Place", name: "Amsterdam, Netherlands" },
-                    },
-                  ],
-                },
-                offers: {
-                  "@type": "Offer",
-                  price: tour.salePrice ?? tour.priceFrom,
-                  priceCurrency: "EUR",
-                  availability: "https://schema.org/InStock",
-                  url,
-                },
-              }),
+              children: JSON.stringify(tourSchema(tour, url)),
             },
             {
               type: "application/ld+json",
@@ -417,7 +441,9 @@ function TourPage() {
               <p className="text-sm text-body/60 line-through leading-none">€{pricing.original}</p>
             )}
           </div>
-          <p className="text-[10px] text-body mt-1 leading-none">{priceUnitShort(tour.perPersonPricing)}</p>
+          <p className="text-[10px] text-body mt-1 leading-none">
+            {priceUnitShort(tour.perPersonPricing)} <LocalPrice eur={Number(pricing.current)} className="text-body/70" />
+          </p>
         </div>
         <button
           onClick={() => { trackBookingCtaClick("tour_detail_mobile_bar", tour); setSheetOpen(true); }}

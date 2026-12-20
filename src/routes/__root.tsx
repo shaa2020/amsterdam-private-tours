@@ -14,6 +14,7 @@ import { LOCALE_HTML_LANG, DEFAULT_LOCALE, hreflangLinks, type Locale } from "@/
 import type { LocaleState } from "@/lib/i18n/rewrite";
 import { AutoTranslate } from "@/components/site/AutoTranslate";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatAssistant } from "@/components/site/ChatAssistant";
 import { ExitPopup } from "@/components/site/ExitPopup";
 import { PromoSlot } from "@/components/promo/PromoSlot";
 import { SiteMotion } from "@/components/site/SiteMotion";
@@ -240,6 +241,7 @@ function RootComponent() {
         </SiteMotion>
         <ExitPopup />
         <PromoSlot placement="overlay" />
+        <ChatAssistant />
         <Toaster />
       </AuthProvider>
       </LocaleProvider>

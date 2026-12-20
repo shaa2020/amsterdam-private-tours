@@ -324,6 +324,21 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         amount_cents: discountCents,
         used_count: discountUsedCount,
       });
+      try {
+        const { data: dc } = await supabaseAdmin
+          .from("discount_codes")
+          .select("kind")
+          .eq("id", discountCodeId)
+          .maybeSingle();
+        if (dc?.kind === "referral") {
+          await supabaseAdmin
+            .from("bookings")
+            .update({ referred_by_code: discountCode })
+            .eq("id", booking.id as string);
+        }
+      } catch {
+        /* referral bookkeeping never breaks checkout */
+      }
     }
 
     if (!payments.available) {

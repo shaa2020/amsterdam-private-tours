@@ -63,6 +63,11 @@ const EYEBROWS: Record<string, string> = {
   owner_alert: "New activity",
   gift_voucher_request: "Gift voucher",
   gift_voucher: "A gift for you",
+  booking_recovery: "Your booking",
+  pretrip_info: "3 days to go",
+  comeback_offer: "Welcome back",
+  owner_brief: "Today's tours",
+  owner_report: "Weekly report",
 };
 
 export function bookingRef(id: string, reference?: string | null) {

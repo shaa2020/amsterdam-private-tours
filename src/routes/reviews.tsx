@@ -6,6 +6,8 @@ import { Footer } from "@/components/site/Footer";
 import { StarRating } from "@/components/site/StarRating";
 import { aggregateReviews, useAllPublicReviews, useSubmitReview } from "@/lib/reviews";
 import { BRAND_NAME } from "@/config/site";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -37,12 +39,28 @@ function ReviewsPage() {
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [shareAsk, setShareAsk] = useState<null | { text: string }>(null);
+  const { data: links } = useQuery({
+    queryKey: ["public-review-links"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("google_review_url,tripadvisor_review_url")
+        .eq("id", true)
+        .maybeSingle();
+      return (data ?? {}) as { google_review_url?: string | null; tripadvisor_review_url?: string | null };
+    },
+    staleTime: 10 * 60_000,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await submit.mutateAsync({ author_name: name, rating, title, body });
       toast.success("Thank you! Your review will appear once we've checked it.");
+      if (rating >= 5 && (links?.google_review_url || links?.tripadvisor_review_url)) {
+        setShareAsk({ text: body });
+      }
       setName("");
       setTitle("");
       setBody("");
@@ -146,6 +164,49 @@ function ReviewsPage() {
             Took a tour with us? Tell other travellers what it was like. We check each review before
             publishing.
           </p>
+          {shareAsk ? (
+            <div className="mb-6 border border-gold/40 bg-paper p-5 rounded-[2px]">
+              <p className="font-display text-xl text-ink">Thank you for the 5 stars!</p>
+              <p className="text-sm text-body mt-2 leading-relaxed">
+                Would you post the same words on Google or Tripadvisor too? It takes 30 seconds and
+                helps a small local business more than anything else.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(shareAsk.text).then(
+                      () => toast.success("Review copied, paste it on the next page."),
+                      () => undefined,
+                    );
+                  }}
+                  className="px-4 py-2.5 border border-ink text-ink text-[11px] uppercase tracking-[0.18em] rounded-[2px] hover:bg-ink hover:text-paper transition-colors"
+                >
+                  Copy my review
+                </button>
+                {links?.google_review_url ? (
+                  <a
+                    href={links.google_review_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 bg-ink text-paper text-[11px] uppercase tracking-[0.18em] rounded-[2px] hover:bg-gold transition-colors"
+                  >
+                    Post on Google
+                  </a>
+                ) : null}
+                {links?.tripadvisor_review_url ? (
+                  <a
+                    href={links.tripadvisor_review_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 bg-ink text-paper text-[11px] uppercase tracking-[0.18em] rounded-[2px] hover:bg-gold transition-colors"
+                  >
+                    Post on Tripadvisor
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="flex items-center gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
