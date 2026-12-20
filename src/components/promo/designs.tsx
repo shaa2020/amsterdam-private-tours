@@ -388,9 +388,9 @@ function PosterStrip(v: PromoViewProps) {
         ) : (
           <div className="absolute inset-0 bg-[linear-gradient(120deg,#0a0a0a,#0a0a0a)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/55 to-ink/10" />
         <div className="relative p-7 md:p-10 text-white max-w-2xl">
-          <h3 className="text-2xl md:text-4xl font-semibold leading-tight">{v.p.headline}</h3>
+          <h3 className="text-2xl md:text-4xl font-semibold leading-tight !text-white">{v.p.headline}</h3>
           {v.p.subtext && <p className="mt-2 text-white/80">{v.p.subtext}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Cta p={v.p} onCta={v.onCta} className={CTA_LIGHT} />
