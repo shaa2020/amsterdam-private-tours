@@ -10,46 +10,25 @@ export const TIME_SLOTS = ALL_START_TIMES;
  */
 export const getDayAvailability = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) =>
-    z.object({ date: z.string().min(8).max(10) }).parse(data),
+    z
+      .object({
+        date: z.string().min(8).max(10),
+        duration_minutes: z.number().int().min(30).max(1440).optional().nullable(),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: settings } = await supabaseAdmin
-      .from("site_settings")
-      .select("daily_slot_capacity")
-      .eq("id", true)
-      .maybeSingle();
-    const capacity = Math.max(1, settings?.daily_slot_capacity ?? 3);
-
-    const { data: rows } = await supabaseAdmin
-      .from("bookings")
-      .select("travel_time, status")
-      .eq("travel_date", data.date)
-      .neq("status", "cancelled");
-
-    const counts: Record<string, number> = {};
-    for (const r of rows ?? []) {
-      const t = (r.travel_time || "").slice(0, 5);
-      if (!t) continue;
-      counts[t] = (counts[t] ?? 0) + 1;
-    }
+    const { loadSchedule, overlapping, DEFAULT_TOUR_MINUTES } = await import("./catalog.server");
+    const { capacity, buffer, busy, dayBlocked } = await loadSchedule(supabaseAdmin, data.date);
+    const duration = data.duration_minutes || DEFAULT_TOUR_MINUTES;
 
     const slots = TIME_SLOTS.map((time) => {
-      const booked = counts[time] ?? 0;
-      return {
-        time,
-        left: Math.max(0, capacity - booked),
-        full: booked >= capacity,
-      };
+      const taken = dayBlocked ? capacity : overlapping(busy, time, duration, buffer);
+      return { time, left: Math.max(0, capacity - taken), full: taken >= capacity };
     });
 
-    return {
-      date: data.date,
-      capacity,
-      slots,
-      dayFull: slots.every((s) => s.full),
-    };
+    return { date: data.date, capacity, slots, dayFull: slots.every((s) => s.full) };
   });
 
 /**
@@ -101,6 +80,10 @@ export const requestBooking = createServerFn({ method: "POST" })
       if (!option || option.is_active === false) {
         throw new Error("That duration option is no longer available. Please choose another.");
       }
+    }
+    {
+      const { assertSlotAvailable } = await import("./catalog.server");
+      await assertSlotAvailable(supabaseAdmin, data.travel_date, data.time, option?.duration_minutes);
     }
     const optBase = option ? Math.max(0, Number(option.price) || 0) : 0;
     const optSaleRaw = option?.sale_price == null ? null : Number(option.sale_price);

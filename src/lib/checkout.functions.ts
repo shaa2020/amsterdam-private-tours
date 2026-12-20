@@ -120,6 +120,10 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     });
     const appliedPickupFeeCents = wantsHotelPickup ? (serverQuote?.pickupFeeCents ?? 0) : 0;
     const chosenOption = serverQuote?.option ?? null;
+    // Re-check with the real duration: one driver can't run two tours at once.
+    if (chosenOption?.durationMinutes) {
+      await assertSlotAvailable(supabaseAdmin, data.travel_date, data.time, chosenOption.durationMinutes);
+    }
     const { addonsTotalCents, addonsSummary, cleanAddonIds } = await import("./addons");
     const addonIds = cleanAddonIds(data.addons);
     const addonCents = addonsTotalCents(addonIds);
@@ -273,18 +277,42 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       });
     }
 
-    // Tell the guest we have their request. Never let an email problem block the booking.
+    // Without online payment: confirm at once when the date and time are free
+    // (the slot check above already passed), otherwise acknowledge the request.
+    // Never let an email problem block the booking.
+    let autoConfirmed = false;
     if (!payments.available) {
       try {
-        const { sendBookingEmail, BOOKING_SELECT } = await import("./bookings-admin.server");
+        const { data: cfg } = await supabaseAdmin
+          .from("site_settings")
+          .select("auto_confirm_bookings")
+          .eq("id", true)
+          .maybeSingle();
+        if (cfg?.auto_confirm_bookings !== false && data.travel_date && data.time) {
+          const { error: upErr } = await supabaseAdmin
+            .from("bookings")
+            .update({ status: "confirmed", auto_confirmed: true })
+            .eq("id", booking.id);
+          autoConfirmed = !upErr;
+        }
+        const { sendBookingEmail, BOOKING_SELECT, logEvent } = await import("./bookings-admin.server");
+        if (autoConfirmed) {
+          await logEvent(supabaseAdmin, booking.id as string, "confirmed", "Confirmed automatically (time was free)", null, null);
+        }
         const { data: full } = await supabaseAdmin
           .from("bookings")
           .select(BOOKING_SELECT)
           .eq("id", booking.id)
           .single();
-        if (full) await sendBookingEmail(supabaseAdmin, full as never, "booking_received");
+        if (full) {
+          await sendBookingEmail(
+            supabaseAdmin,
+            full as never,
+            autoConfirmed ? "booking_confirmation" : "booking_received",
+          );
+        }
       } catch (err) {
-        console.error("Booking received email failed:", err);
+        console.error("Booking email failed:", err);
       }
     }
 
@@ -301,8 +329,11 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     if (!payments.available) {
       return {
         mode: "maintenance" as const,
-        message: payments.message,
+        message: autoConfirmed
+          ? "Your tour is confirmed! We've emailed you the details."
+          : payments.message,
         booking_id: booking.id as string,
+        confirmed: autoConfirmed,
         url: null,
       };
     }

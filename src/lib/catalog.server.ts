@@ -76,28 +76,89 @@ export async function tourBaseCents(
 }
 
 /** Refuse a checkout when the requested time slot is already fully booked. */
+/**
+ * One driver can only be in one place: a tour blocks its whole duration plus a
+ * buffer for the drive back and the next pick-up. "Cars available per time
+ * slot" (daily_slot_capacity) is how many tours can run at the same time.
+ */
+export const DEFAULT_TOUR_MINUTES = 480;
+const FULL_DAY_START = 0;
+const FULL_DAY_END = 24 * 60;
+
+function toMinutes(t: string | null | undefined): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+export type BusyWindow = { start: number; end: number };
+
+export async function loadSchedule(
+  supabase: SupabaseClient<Database>,
+  date: string,
+  excludeBookingId?: string | null,
+) {
+  const { data: settings } = await supabase
+    .from("site_settings")
+    .select("daily_slot_capacity, booking_buffer_minutes, blocked_dates")
+    .eq("id", true)
+    .maybeSingle();
+  const s = (settings ?? {}) as {
+    daily_slot_capacity?: number | null;
+    booking_buffer_minutes?: number | null;
+    blocked_dates?: string[] | null;
+  };
+  const capacity = Math.max(1, s.daily_slot_capacity ?? 1);
+  const buffer = Math.max(0, s.booking_buffer_minutes ?? 60);
+  const dayBlocked = (s.blocked_dates ?? []).includes(date);
+
+  let q = supabase
+    .from("bookings")
+    .select("id, travel_time, option_duration_minutes, status")
+    .eq("travel_date", date)
+    .neq("status", "cancelled");
+  if (excludeBookingId) q = q.neq("id", excludeBookingId);
+  const { data: rows } = await q;
+
+  const busy: BusyWindow[] = (rows ?? [])
+    .filter((r) => r.status !== "archived")
+    .map((r) => {
+      const start = toMinutes(r.travel_time as string | null);
+      // A booking without a time holds the whole day until a time is agreed.
+      if (start == null) return { start: FULL_DAY_START, end: FULL_DAY_END };
+      const minutes = Math.max(30, Number(r.option_duration_minutes) || DEFAULT_TOUR_MINUTES);
+      return { start, end: start + minutes + buffer };
+    });
+  return { capacity, buffer, busy, dayBlocked };
+}
+
+/** How many tours already overlap a new tour starting at `time`. */
+export function overlapping(
+  busy: BusyWindow[],
+  time: string,
+  durationMinutes: number,
+  buffer: number,
+): number {
+  const start = toMinutes(time);
+  if (start == null) return 0;
+  const end = start + Math.max(30, durationMinutes) + buffer;
+  return busy.filter((w) => w.start < end && start < w.end).length;
+}
+
 export async function assertSlotAvailable(
   supabase: SupabaseClient<Database>,
   date: string | null | undefined,
   time: string | null | undefined,
+  durationMinutes?: number | null,
 ) {
-  if (!date || !time) return;
-  const { data: settings } = await supabase
-    .from("site_settings")
-    .select("daily_slot_capacity")
-    .eq("id", true)
-    .maybeSingle();
-  const capacity = Math.max(1, settings?.daily_slot_capacity ?? 3);
-
-  const { count } = await supabase
-    .from("bookings")
-    .select("id", { count: "exact", head: true })
-    .eq("travel_date", date)
-    .eq("travel_time", time)
-    .neq("status", "cancelled");
-
-  if ((count ?? 0) >= capacity) {
-    throw new Error("That time slot has just been taken. Please choose another time.");
+  if (!date) return;
+  const { capacity, buffer, busy, dayBlocked } = await loadSchedule(supabase, date);
+  if (dayBlocked) {
+    throw new Error("Sorry, we're not available on that date. Please choose another day.");
+  }
+  if (!time) return;
+  const taken = overlapping(busy, time, durationMinutes || DEFAULT_TOUR_MINUTES, buffer);
+  if (taken >= capacity) {
+    throw new Error("That time has just been booked. Please choose another time or day.");
   }
 }
 

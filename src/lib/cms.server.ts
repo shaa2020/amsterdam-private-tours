@@ -166,6 +166,16 @@ export async function fetchSiteSettings() {
   } catch {
     online = false;
   }
-  return data ? { ...data, online_payments: online } : data;
+  if (!data) return data;
+  // Never send private settings to visitors' browsers.
+  const {
+    owner_notification_email: _owner,
+    calendar_feed_token: _feed,
+    last_daily_brief_on: _brief,
+    last_weekly_report_on: _weekly,
+    commission_rate_percent: _commission,
+    ...publicData
+  } = data as Record<string, unknown>;
+  return { ...publicData, online_payments: online } as typeof data & { online_payments: boolean };
   });
 }

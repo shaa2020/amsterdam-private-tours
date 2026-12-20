@@ -127,14 +127,18 @@ export function TourBookingPanel({
 
   const [requesting, setRequesting] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
+  const [autoConfirmed, setAutoConfirmed] = useState(false);
   const requestFn = useServerFn(requestBooking);
   const availabilityFn = useServerFn(getDayAvailability);
 
   const dateKey = date ? format(date, "yyyy-MM-dd") : null;
   const { data: availability } = useQuery({
-    queryKey: ["availability", dateKey],
+    queryKey: ["availability", dateKey, chosen?.durationMinutes ?? null],
     enabled: !!dateKey,
-    queryFn: () => availabilityFn({ data: { date: dateKey as string } }),
+    queryFn: () =>
+      availabilityFn({
+        data: { date: dateKey as string, duration_minutes: chosen?.durationMinutes ?? null },
+      }),
   });
   const slotInfo = (t: string) => availability?.slots.find((s) => s.time === t);
 
@@ -262,6 +266,7 @@ export function TourBookingPanel({
         redirectToCheckout(res.url);
       } else if (!onlinePayments && res.booking_id) {
         setPaying(false);
+        setAutoConfirmed("confirmed" in res && res.confirmed === true);
         setReference(String(res.booking_id).slice(0, 8).toUpperCase());
       } else {
         setPaying(false);
@@ -715,12 +720,16 @@ export function TourBookingPanel({
 
         {reference ? (
           <div className="border border-gold/40 bg-gold/5 rounded-[2px] p-4 text-center">
-            <p className="text-xs text-body">{onlinePayments ? "Slot held for 24 hours" : "Booking request received"}</p>
+            <p className="text-xs text-body">
+              {onlinePayments ? "Slot held for 24 hours" : autoConfirmed ? "Your tour is confirmed" : "Booking request received"}
+            </p>
             <p className="font-display text-2xl text-ink mt-1">Ref {reference}</p>
             <p className="text-[11px] text-body mt-2">
               {onlinePayments
                 ? `We'll email you a payment link shortly. ${CANCELLATION_POLICY_FULL}`
-                : "Thank you! We've emailed you a confirmation of your request. We check the details and confirm your tour personally, usually within a few hours."}
+                : autoConfirmed
+                  ? "Thank you! Your date and time are reserved for you. We've emailed your confirmation with all the details. Pay on the day, and cancel free up to 24 hours before."
+                  : "Thank you! We've emailed you a confirmation of your request. We check the details and confirm your tour personally, usually within a few hours."}
             </p>
           </div>
         ) : (

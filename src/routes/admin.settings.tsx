@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DriverSettings } from "@/components/admin/DriverSettings";
+import { AutomationSettings } from "@/components/admin/AutomationSettings";
 import { BrandLogo } from "@/components/site/BrandLogo";
 import { uploadMediaFile } from "@/lib/admin-helpers";
 import { versionedUrl } from "@/lib/media";
@@ -25,13 +26,14 @@ export const Route = createFileRoute("/admin/settings")({
   head: () => ({ meta: [{ title: "Settings · Admin" }] }),
 });
 
-type TabId = "brand" | "contact" | "homepage" | "booking" | "marketing" | "payments";
+type TabId = "brand" | "contact" | "homepage" | "booking" | "automation" | "marketing" | "payments";
 
 const TABS: { id: TabId; label: string; desc: string }[] = [
   { id: "brand", label: "Brand", desc: "Name and logo" },
   { id: "contact", label: "Contact", desc: "Email, phone, socials" },
   { id: "homepage", label: "Homepage", desc: "Images and slideshow" },
-  { id: "booking", label: "Booking rules", desc: "Fees and capacity" },
+  { id: "booking", label: "Booking rules", desc: "Fees and notice" },
+  { id: "automation", label: "Automation", desc: "Auto-confirm, emails, calendar" },
   { id: "marketing", label: "Marketing", desc: "Offer bar and WhatsApp" },
   { id: "payments", label: "Payments", desc: "Gateways and maintenance" },
 ];
@@ -547,22 +549,9 @@ function AdminSettings() {
               Added to the total when guests opt in. Set to 0 to hide the option.
             </span>
           </label>
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-foreground">Cars available per time slot</span>
-            <input
-              type="number"
-              min={1}
-              step="1"
-              value={biz.daily_slot_capacity}
-              onChange={(e) =>
-                setBiz((b) => ({ ...b, daily_slot_capacity: Math.max(1, Math.round(Number(e.target.value) || 1)) }))
-              }
-              className={input}
-            />
-            <span className="block text-[11px] text-muted-foreground">
-              Controls the live availability shown on tour pages.
-            </span>
-          </label>
+          <p className="text-xs text-muted-foreground">
+            How many tours can run at once, breaks between tours and days off are in the Automation tab.
+          </p>
           <label className="block space-y-1">
             <span className="text-xs font-medium text-foreground">Minimum notice for online bookings (hours)</span>
             <input
@@ -678,6 +667,8 @@ function AdminSettings() {
           </button>
         </section>
       )}
+
+      {tab === "automation" && <AutomationSettings cardClass={card} />}
 
       {tab === "marketing" && (
         <div className="space-y-6 max-w-xl">

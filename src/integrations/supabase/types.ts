@@ -450,6 +450,11 @@ export type Database = {
       }
       bookings: {
         Row: {
+          pretrip_sent_at: string | null
+          comeback_sent_at: string | null
+          referral_code: string | null
+          referred_by_code: string | null
+          auto_confirmed: boolean
           amount_total: number | null
           auto_emails_opt_out: boolean
           booking_reference: string | null
@@ -505,6 +510,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          pretrip_sent_at?: string | null
+          comeback_sent_at?: string | null
+          referral_code?: string | null
+          referred_by_code?: string | null
+          auto_confirmed?: boolean
           amount_total?: number | null
           auto_emails_opt_out?: boolean
           booking_reference?: string | null
@@ -559,6 +569,11 @@ export type Database = {
           vehicle_id?: string | null
         }
         Update: {
+          pretrip_sent_at?: string | null
+          comeback_sent_at?: string | null
+          referral_code?: string | null
+          referred_by_code?: string | null
+          auto_confirmed?: boolean
           amount_total?: number | null
           auto_emails_opt_out?: boolean
           booking_reference?: string | null
@@ -1042,6 +1057,8 @@ export type Database = {
       }
       discount_codes: {
         Row: {
+          referrer_booking_id: string | null
+          kind: string
           active: boolean
           code: string
           created_at: string
@@ -1058,6 +1075,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          referrer_booking_id?: string | null
+          kind?: string
           active?: boolean
           code: string
           created_at?: string
@@ -1073,6 +1092,8 @@ export type Database = {
           value?: number
         }
         Update: {
+          referrer_booking_id?: string | null
+          kind?: string
           active?: boolean
           code?: string
           created_at?: string
@@ -1458,6 +1479,8 @@ export type Database = {
       }
       leads: {
         Row: {
+          recovery_count: number
+          last_recovery_at: string | null
           business_type: string | null
           city: string | null
           company: string | null
@@ -1487,6 +1510,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          recovery_count?: number
+          last_recovery_at?: string | null
           business_type?: string | null
           city?: string | null
           company?: string | null
@@ -1515,6 +1540,8 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          recovery_count?: number
+          last_recovery_at?: string | null
           business_type?: string | null
           city?: string | null
           company?: string | null
@@ -2779,6 +2806,20 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          booking_buffer_minutes: number
+          blocked_dates: string[]
+          auto_confirm_bookings: boolean
+          tripadvisor_review_url: string | null
+          auto_pretrip_enabled: boolean
+          auto_comeback_enabled: boolean
+          auto_recovery_enabled: boolean
+          owner_daily_brief_enabled: boolean
+          owner_weekly_report_enabled: boolean
+          comeback_discount_percent: number
+          referral_discount_percent: number
+          calendar_feed_token: string
+          last_daily_brief_on: string | null
+          last_weekly_report_on: string | null
           about_image_url: string | null
           address_line1: string | null
           address_line2: string | null
@@ -2836,6 +2877,20 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          booking_buffer_minutes?: number
+          blocked_dates?: string[]
+          auto_confirm_bookings?: boolean
+          tripadvisor_review_url?: string | null
+          auto_pretrip_enabled?: boolean
+          auto_comeback_enabled?: boolean
+          auto_recovery_enabled?: boolean
+          owner_daily_brief_enabled?: boolean
+          owner_weekly_report_enabled?: boolean
+          comeback_discount_percent?: number
+          referral_discount_percent?: number
+          calendar_feed_token?: string
+          last_daily_brief_on?: string | null
+          last_weekly_report_on?: string | null
           about_image_url?: string | null
           address_line1?: string | null
           address_line2?: string | null
@@ -2892,6 +2947,20 @@ export type Database = {
           whatsapp_reply_line?: string
         }
         Update: {
+          booking_buffer_minutes?: number
+          blocked_dates?: string[]
+          auto_confirm_bookings?: boolean
+          tripadvisor_review_url?: string | null
+          auto_pretrip_enabled?: boolean
+          auto_comeback_enabled?: boolean
+          auto_recovery_enabled?: boolean
+          owner_daily_brief_enabled?: boolean
+          owner_weekly_report_enabled?: boolean
+          comeback_discount_percent?: number
+          referral_discount_percent?: number
+          calendar_feed_token?: string
+          last_daily_brief_on?: string | null
+          last_weekly_report_on?: string | null
           about_image_url?: string | null
           address_line1?: string | null
           address_line2?: string | null
