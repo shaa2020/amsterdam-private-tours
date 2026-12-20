@@ -17,5 +17,6 @@
   // verified in Email Routing (the owner's inbox); guests need Brevo/Resend.
   "send_email": [{ "name": "EMAIL" }],
   // Free Cloudflare Workers AI for the admin AI writer and tour builder.
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  "version_metadata": { "binding": "CF_VERSION" }
 }

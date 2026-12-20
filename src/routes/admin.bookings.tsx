@@ -136,6 +136,7 @@ function BookingsInbox() {
   const [showPay, setShowPay] = useState<Record<string, boolean>>({});
   const [manageOpen, setManageOpen] = useState<Record<string, boolean>>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
   const [editGuests, setEditGuests] = useState<number | "">("");
   const [editAmount, setEditAmount] = useState<number | "">("");
   const [editNote, setEditNote] = useState("");
@@ -485,19 +486,32 @@ function BookingsInbox() {
 
   return (
     <AdminShell requires="bookings.view">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-            Bookings
-          </p>
-          <h1 className="text-3xl font-display font-bold">Bookings</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Add bookings from any source, edit them, and email your guests.
+          <h1 className="text-2xl sm:text-3xl font-display font-bold">Bookings</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {(counts.requests ?? 0) > 0
+              ? `${counts.requests} waiting for your reply`
+              : "All requests answered"}
           </p>
         </div>
-        <BookingCreateDialog />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCalendar((v) => !v)}
+            className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold ${
+              showCalendar ? "border-foreground bg-foreground text-background" : "border-border bg-card"
+            }`}
+          >
+            <Calendar className="h-4 w-4" />
+            <span className="hidden sm:inline">Calendar</span>
+          </button>
+          <BookingCreateDialog />
+        </div>
       </div>
 
+      {showCalendar && (
+      <div className="mb-6 animate-fade-in">
       <BookingsCalendar
         bookings={bookings as any}
         ledgers={ledgers}
@@ -508,6 +522,8 @@ function BookingsInbox() {
           setDateTo("");
           setSourceFilter("all");
           setExpandedId(id);
+          setManageOpen((m) => ({ ...m, [id]: true }));
+          setShowCalendar(false);
           setTimeout(() => {
             document
               .getElementById(`booking-${id}`)
@@ -515,6 +531,8 @@ function BookingsInbox() {
           }, 60);
         }}
       />
+      </div>
+      )}
 
       <div className="mb-5 space-y-3">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">

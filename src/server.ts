@@ -115,7 +115,21 @@ const NO_CACHE_PREFIXES = [
 ];
 const IGNORED_PARAMS = /^(utm_|gclid$|fbclid$|msclkid$|ref$|_gl$)/;
 
-function pageCacheKey(request: Request): Request | null {
+let releaseId: string | null = null;
+/** Current deploy's id: cached pages from an older release are never reused. */
+async function currentRelease() {
+  if (releaseId !== null) return releaseId;
+  try {
+    const mod = "cloudflare:workers";
+    const { env } = (await import(/* @vite-ignore */ mod)) as { env: Record<string, any> };
+    releaseId = String(env["CF_VERSION"]?.id ?? "");
+  } catch {
+    releaseId = "";
+  }
+  return releaseId;
+}
+
+function pageCacheKey(request: Request, release = ""): Request | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (url.hostname !== SITE_DOMAIN) return null;
@@ -129,6 +143,7 @@ function pageCacheKey(request: Request): Request | null {
   const accept = request.headers.get("accept") ?? "";
   if (accept && !accept.includes("text/html") && !accept.includes("*/*")) return null;
   url.hash = "";
+  if (release) url.searchParams.set("__release", release);
   return new Request(url.toString(), { method: "GET" });
 }
 
@@ -189,7 +204,7 @@ async function servePage(
   ctx: unknown,
   render: () => Promise<Response>,
 ): Promise<Response> {
-  const key = pageCacheKey(request);
+  const key = pageCacheKey(request, await currentRelease());
   const cache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
   if (!key || !cache) return render();
   let hit: Response | undefined;
