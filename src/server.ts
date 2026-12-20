@@ -198,8 +198,8 @@ export default {
     const redirect = canonicalRedirect(request);
     if (redirect) return redirect;
     try {
-      const handler = await getServerEntry();
       return await servePage(request, ctx, async () => {
+        const handler = await getServerEntry();
         // A fresh request, so a background refresh isn't cancelled when the
         // visitor who triggered it has already received the cached page.
         const fresh = new Request(request.url, { method: request.method, headers: request.headers });
