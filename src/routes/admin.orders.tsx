@@ -30,7 +30,7 @@ import {
   DEFAULT_BRAND_LOGO,
   type BusinessInfo,
 } from "@/lib/brand";
-import { downloadInvoice, buildInvoicePdf } from "@/lib/invoice";
+import { downloadInvoice } from "@/lib/invoice";
 import {
   adminListOrders,
   adminEmailOrderInvoice,
@@ -173,7 +173,7 @@ function OrdersPage() {
 
   const handleDownload = async (o: AdminOrder) => {
     const brand = await fetchFreshBrand();
-    const number = downloadInvoice(invoicePayload(o) as any, brand);
+    const number = await downloadInvoice(invoicePayload(o) as any, brand);
     toast.success(`Invoice ${number} downloaded`);
   };
 
