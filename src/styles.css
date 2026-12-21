@@ -170,7 +170,6 @@
     padding-inline: clamp(2rem, 3vw, 4rem);
   }
 }
-}
 
 /* Promotions: top campaign bar reserves space above the fixed header */
 body {
