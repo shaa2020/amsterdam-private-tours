@@ -84,6 +84,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/tours", label: "Tours", icon: Map, desc: "Tours, durations, group prices", perm: "tours.manage" },
       { to: "/admin/custom-builder", label: "Custom tours", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
+      { to: "/admin/market", label: "Price comparison", icon: Scale, desc: "Your prices vs competitors", perm: "tours.manage" },
       { to: "/admin/discounts", label: "Discount codes", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
       { to: "/admin/gift-vouchers", label: "Gift vouchers", icon: Gift, desc: "Requests and issued vouchers", perm: "discounts.manage" },
     ],
