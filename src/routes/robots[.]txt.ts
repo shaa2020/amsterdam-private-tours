@@ -8,6 +8,7 @@ const DISALLOW = [
   "/admin/",
   "/booking/",
   "/invoice/",
+  "/gift/",
   "/unsubscribe",
   "/email/",
   "/api/",

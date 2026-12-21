@@ -27,7 +27,12 @@ export type GiftVoucher = {
   expires_at: string | null;
   issued_at: string | null;
   created_at: string;
+  access_token?: string;
+  link_viewed_at?: string | null;
 };
+
+/** The private web address where the recipient can see their gift card. */
+export const giftCardUrl = (token: string) => `${SITE_URL}/gift/${token}`;
 
 /** Public: a guest asks for a voucher. We confirm payment personally, then issue it. */
 export const requestGiftVoucher = createServerFn({ method: "POST" })
@@ -145,7 +150,7 @@ function newCode() {
 /** Admin: payment received — create the one-time code and email the voucher. */
 export const adminIssueGiftVoucher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), email: z.boolean().default(true) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertPermission(context, "discounts.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -190,10 +195,14 @@ export const adminIssueGiftVoucher = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
     }
 
+    const link = voucher.access_token ? giftCardUrl(voucher.access_token) : null;
     const to = voucher.send_to === "recipient" && voucher.recipient_email ? voucher.recipient_email : voucher.buyer_email;
+    if (!data.email) return { ok: true, code, sentTo: null as string | null, link, emailed: false };
     const forRecipient = to === voucher.recipient_email;
     const expiry = expires ? new Date(expires).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "—";
     const { sendBrandedEmail } = await import("./email/dispatch.server");
+    let emailed = true;
+    try {
     await sendBrandedEmail(supabaseAdmin as never, {
       to,
       label: "gift_voucher",
@@ -212,12 +221,16 @@ export const adminIssueGiftVoucher = createServerFn({ method: "POST" })
         { label: "Valid until", value: expiry },
         { label: "How to use", value: "Choose a tour and date, then enter the code in the Promo code box when booking." },
       ],
-      ctaLabel: "Choose a tour",
-      ctaUrl: `${SITE_URL}/tours`,
+      ctaLabel: "Open the gift card",
+      ctaUrl: voucher.access_token ? giftCardUrl(voucher.access_token) : `${SITE_URL}/tours`,
       outro: "The code can be used once, for any tour. Questions? Just reply to this email.",
     });
+    } catch {
+      // The voucher is issued either way; the private link can be shared instead.
+      emailed = false;
+    }
 
-    return { ok: true, code, sentTo: to };
+    return { ok: true, code, sentTo: to as string | null, link, emailed };
   });
 
 /** Admin: drop a request that was never paid. */
@@ -232,4 +245,52 @@ export const adminCancelGiftVoucher = createServerFn({ method: "POST" })
     if (v?.discount_code_id) await db.from("discount_codes").update({ active: false }).eq("id", v.discount_code_id);
     await db.from("gift_vouchers").update({ status: "cancelled" }).eq("id", data.id);
     return { ok: true };
+  });
+
+/** Public: show one gift card, found only by its long secret link. Returns only what the card shows. */
+export const getGiftCard = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ token: z.string().regex(/^[a-f0-9]{48}$/) }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as never as { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { data: v } = await db
+      .from("gift_vouchers")
+      .select("id, amount_cents, buyer_name, recipient_name, message, status, code, expires_at, issued_at, discount_code_id, link_viewed_at")
+      .eq("access_token", data.token)
+      .maybeSingle();
+    if (!v || v.status === "requested") return { found: false as const };
+    let used = false;
+    if (v.discount_code_id) {
+      const { data: dc } = await db.from("discount_codes").select("used_count, max_uses, active").eq("id", v.discount_code_id).maybeSingle();
+      used = !!dc && dc.max_uses != null && dc.used_count >= dc.max_uses;
+    }
+    const expired = !!v.expires_at && new Date(v.expires_at).getTime() < Date.now();
+    const state = v.status === "cancelled" ? "cancelled" : used ? "used" : expired ? "expired" : "valid";
+    if (!v.link_viewed_at) await db.from("gift_vouchers").update({ link_viewed_at: new Date().toISOString() }).eq("id", v.id);
+    return {
+      found: true as const,
+      state: state as "valid" | "used" | "expired" | "cancelled",
+      amountCents: v.amount_cents as number,
+      recipientName: v.recipient_name as string,
+      buyerName: v.buyer_name as string,
+      message: (v.message as string | null) ?? null,
+      // The code is only shown while it can still be used.
+      code: state === "valid" ? (v.code as string) : null,
+      expiresAt: v.expires_at as string | null,
+    };
+  });
+
+/** Admin: make a new secret link; the old one stops working at once. */
+export const adminResetGiftLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPermission(context, "discounts.manage");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as never as { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    const { error } = await db.from("gift_vouchers").update({ access_token: token, link_viewed_at: null }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { url: giftCardUrl(token) };
   });

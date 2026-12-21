@@ -70,6 +70,7 @@ import { Route as BookingSuccessRouteImport } from './routes/booking.success'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations.$slug'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as GiftTokenRouteImport } from './routes/gift.$token'
 import { Route as GuideIndexRouteImport } from './routes/guide.index'
 import { Route as GuideTokenRouteImport } from './routes/guide.$token'
 import { Route as InvoiceIdRouteImport } from './routes/invoice.$id'
@@ -450,6 +451,11 @@ const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiftTokenRoute = GiftTokenRouteImport.update({
+  id: '/gift/$token',
+  path: '/gift/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuideIndexRoute = GuideIndexRouteImport.update({
@@ -864,6 +870,7 @@ export interface FileRoutesByFullPath {
   '/booking/success': typeof BookingSuccessRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/gift/$token': typeof GiftTokenRoute
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -996,6 +1003,7 @@ export interface FileRoutesByTo {
   '/booking/success': typeof BookingSuccessRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/gift/$token': typeof GiftTokenRoute
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -1129,6 +1137,7 @@ export interface FileRoutesById {
   '/booking/success': typeof BookingSuccessRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/gift/$token': typeof GiftTokenRoute
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -1263,6 +1272,7 @@ export interface FileRouteTypes {
     | '/booking/success'
     | '/destinations/$slug'
     | '/email/unsubscribe'
+    | '/gift/$token'
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
@@ -1395,6 +1405,7 @@ export interface FileRouteTypes {
     | '/booking/success'
     | '/destinations/$slug'
     | '/email/unsubscribe'
+    | '/gift/$token'
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
@@ -1527,6 +1538,7 @@ export interface FileRouteTypes {
     | '/booking/success'
     | '/destinations/$slug'
     | '/email/unsubscribe'
+    | '/gift/$token'
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
@@ -1660,6 +1672,7 @@ export interface RootRouteChildren {
   BookingSuccessRoute: typeof BookingSuccessRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  GiftTokenRoute: typeof GiftTokenRoute
   GuideTokenRoute: typeof GuideTokenRoute
   InvoiceIdRoute: typeof InvoiceIdRoute
   JournalSlugRoute: typeof JournalSlugRoute
@@ -2160,6 +2173,13 @@ declare module '@tanstack/react-router' {
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift/$token': {
+      id: '/gift/$token'
+      path: '/gift/$token'
+      fullPath: '/gift/$token'
+      preLoaderRoute: typeof GiftTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guide/': {
@@ -2719,6 +2739,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookingSuccessRoute: BookingSuccessRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  GiftTokenRoute: GiftTokenRoute,
   GuideTokenRoute: GuideTokenRoute,
   InvoiceIdRoute: InvoiceIdRoute,
   JournalSlugRoute: JournalSlugRoute,
