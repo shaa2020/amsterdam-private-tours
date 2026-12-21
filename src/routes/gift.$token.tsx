@@ -104,7 +104,7 @@ function GiftCardPage() {
             inactive ? "opacity-60 grayscale" : "animate-[giftIn_.7s_cubic-bezier(.2,.8,.2,1)_both]"
           }`}
         >
-          <QMark className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 text-white/[0.06]" />
+          <QMark className="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 text-white opacity-[0.06] grayscale" />
           <div className="absolute inset-x-0 top-0 h-1.5 bg-[#d71920]" />
           <div className="relative p-6 sm:p-9">
             <div className="flex items-start justify-between gap-4">
