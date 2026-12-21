@@ -21,7 +21,13 @@ import { toast } from "sonner";
 import { CheckCircle2, XCircle, CreditCard, Wallet, Banknote, HandCoins } from "lucide-react";
 import { BRAND_NAME } from "@/config/site";
 
+const TAB_IDS = ["brand", "contact", "homepage", "booking", "automation", "marketing", "payments"] as const;
+
 export const Route = createFileRoute("/admin/settings")({
+  validateSearch: (s: Record<string, unknown>): { tab?: (typeof TAB_IDS)[number] } =>
+    typeof s.tab === "string" && (TAB_IDS as readonly string[]).includes(s.tab)
+      ? { tab: s.tab as (typeof TAB_IDS)[number] }
+      : {},
   component: AdminSettings,
   head: () => ({ meta: [{ title: "Settings · Admin" }] }),
 });
@@ -61,7 +67,11 @@ const btn = "rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-
 
 function AdminSettings() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<TabId>("brand");
+  const search = Route.useSearch();
+  const [tab, setTab] = useState<TabId>(search.tab ?? "brand");
+  useEffect(() => {
+    if (search.tab) setTab(search.tab);
+  }, [search.tab]);
 
   const brand = useQuery({
     queryKey: ["site-brand-admin"],
