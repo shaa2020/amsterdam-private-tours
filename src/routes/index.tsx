@@ -315,7 +315,7 @@ function Tours({ onBook }: { onBook: (t: Tour) => void }) {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6 sm:gap-y-12">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 sm:gap-x-6 sm:gap-y-12">
         {dayTours.slice(0, 6).map((t) => (
           <TourCardHome key={t.slug} tour={t} onBook={() => onBook(t)} />
         ))}

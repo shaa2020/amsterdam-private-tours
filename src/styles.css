@@ -159,16 +159,17 @@
 }
 
 @utility container-x {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1840px;
   margin-inline: auto;
   padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
   @media (min-width: 1280px) {
-    max-width: 1360px;
-    padding-inline: 2.5rem;
+    padding-inline: clamp(2rem, 3vw, 4rem);
   }
-  @media (min-width: 1700px) {
-    max-width: 1480px;
-  }
+}
 }
 
 /* Promotions: top campaign bar reserves space above the fixed header */

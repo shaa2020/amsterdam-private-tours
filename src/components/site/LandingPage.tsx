@@ -100,13 +100,13 @@ export function LandingPage(props: LandingPageProps) {
         <p className="text-body max-w-2xl mb-10">{props.toursSubheading}</p>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-[340px] rounded-xl bg-white/60 animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
             {shown.map((t) => (
               <TourCard key={t.slug} tour={t} />
             ))}
