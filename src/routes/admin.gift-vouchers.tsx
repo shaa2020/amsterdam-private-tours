@@ -154,7 +154,11 @@ function AdminGiftVouchers() {
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       <Link2 className="h-3.5 w-3.5" /> Private gift card link
                       <span className="ml-auto font-normal normal-case tracking-normal">
-                        {v.link_viewed_at ? `Opened ${fmt(v.link_viewed_at)}` : "Not opened yet"}
+                        {v.code_revealed_at
+                          ? `Code scratched ${fmt(v.code_revealed_at)}`
+                          : v.link_viewed_at
+                            ? `Opened ${fmt(v.link_viewed_at)} · not scratched yet`
+                            : "Not opened yet"}
                       </span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
