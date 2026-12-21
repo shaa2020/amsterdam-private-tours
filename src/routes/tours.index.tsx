@@ -177,7 +177,7 @@ function ToursPage() {
 
       {/* PAGE HEADER */}
       <header className="relative pt-[68px] md:pt-[114px]">
-        <div className="relative h-[300px] md:h-[360px] overflow-hidden">
+        <div className="relative h-[310px] md:h-[260px] lg:h-[290px] overflow-hidden">
           <MediaImage
             src={heroImageUrl}
             alt={`A ${BRAND_NAME} private tour car in the Dutch countryside`}
@@ -190,8 +190,8 @@ function ToursPage() {
           />
           <div className={`absolute inset-0 ${heroImageUrl ? "bg-ink/60" : "bg-gradient-to-r from-ink/85 via-ink/50 to-ink/10"}`} />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
-            <p className="eyebrow text-white/80 mb-3">Zaanse Schans · Volendam · Keukenhof · Delft</p>
-            <h1 className="font-display font-bold text-white text-4xl md:text-6xl mb-4 leading-[1.05] max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]">
+            <p className="eyebrow text-white/80 mb-2 md:mb-3">Zaanse Schans · Volendam · Keukenhof · Delft</p>
+            <h1 className="font-display font-bold text-white text-[2.1rem] md:text-[2.75rem] lg:text-5xl mb-3 leading-[1.05] max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]">
               Private day tours from Amsterdam, with a driver who lives here.
             </h1>
             <p className="text-white/85 max-w-xl text-sm md:text-base leading-relaxed">
@@ -203,14 +203,14 @@ function ToursPage() {
 
         {/* TRUST STRIP */}
         <div className="bg-ink text-white/85">
-          <div className="container-x py-4 grid grid-cols-2 md:grid-cols-4 gap-y-3 gap-x-6 text-[12px] md:text-[13px]">
+          <div className="container-x py-3 grid grid-cols-2 lg:flex lg:justify-between gap-y-2 gap-x-6 text-[12px] md:text-[13px]">
             {[
               "Private groups only — never shared",
               pickupFee > 0 ? `Hotel pick-up & drop-off · €${pickupFee}` : "Hotel pick-up & drop-off included",
               "Free cancellation up to 24h before",
-              "Local driver-guide · comfortable private car or van",
+              "Local driver · private car or van",
             ].map((t) => (
-              <div key={t} className="flex items-start gap-2">
+              <div key={t} className="flex items-start gap-2 lg:whitespace-nowrap">
                 <span className="text-gold mt-[1px]">✓</span>
                 <span>{t}</span>
               </div>
@@ -222,7 +222,7 @@ function ToursPage() {
       {/* STICKY FILTER BAR */}
       {/* Sticky only on large screens: on phones it would cover a third of the screen. */}
       <div className="relative lg:sticky lg:top-[var(--site-header-h,112px)] z-30 bg-white border-b border-border lg:shadow-[0_4px_15px_rgba(10,10,10,0.05)]">
-        <div className="container-x py-4 flex flex-col gap-3">
+        <div className="container-x py-3 flex flex-col gap-2.5">
           <div className="flex flex-row gap-2 items-center md:justify-between">
             <div className="relative flex-1 md:max-w-md">
               <svg
@@ -255,7 +255,7 @@ function ToursPage() {
             </div>
           </div>
 
-          <div className="flex md:flex-wrap gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 md:overflow-visible scrollbar-none">
+          <div className="flex gap-2 overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 pb-0.5 scrollbar-none [mask-image:linear-gradient(to_right,black_92%,transparent)] md:[mask-image:none] xl:flex-wrap">
             <FilterChip active={cat === "all"} onClick={() => setCat("all")} count={counts.all}>
               All
             </FilterChip>
@@ -274,7 +274,7 @@ function ToursPage() {
       </div>
 
       {/* RESULTS */}
-      <section className="container-x py-12 md:py-16">
+      <section className="container-x py-8 md:py-10">
         <div className="flex items-baseline justify-between mb-8">
           <p className="text-sm text-body">
             Showing <span className="text-ink font-semibold">{filtered.length}</span> of {tours.length}
@@ -558,7 +558,7 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-widest transition-all border flex items-center gap-2 ${
+      className={`shrink-0 whitespace-nowrap px-4 md:px-3 py-2 rounded-full text-[11px] md:text-[10.5px] font-semibold uppercase tracking-widest md:tracking-wider transition-all border flex items-center gap-2 ${
         active
           ? "bg-gold text-white border-gold shadow-[0_6px_15px_rgba(215,25,32,0.3)]"
           : "bg-white border-border text-ink hover:border-gold hover:text-gold"
