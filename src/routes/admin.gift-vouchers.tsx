@@ -3,13 +3,16 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Copy, ExternalLink, Gift, Link2, MessageCircle, RefreshCw, Send, X } from "lucide-react";
+import { CheckCircle2, Copy, ExternalLink, Gift, Search, XCircle, Link2, MessageCircle, RefreshCw, Send, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   adminListGiftVouchers,
   adminIssueGiftVoucher,
   adminCancelGiftVoucher,
   adminResetGiftLink,
+  adminCheckGiftCode,
+  adminMarkGiftUsed,
+  type GiftCheck,
   giftCardUrl,
   type GiftVoucher,
 } from "@/lib/gift-vouchers.functions";
@@ -96,6 +99,8 @@ function AdminGiftVouchers() {
             Only someone with the exact link can open it, and the code disappears from it once it has been used.
           </p>
         </div>
+
+        <GiftChecker onChange={() => qc.invalidateQueries({ queryKey: ["admin-gift-vouchers"] })} />
 
         {open > 0 && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -194,5 +199,138 @@ function AdminGiftVouchers() {
         )}
       </div>
     </AdminShell>
+  );
+}
+
+const STATE: Record<Extract<GiftCheck, { found: true }>["state"], { label: string; note: string; ok: boolean }> = {
+  valid: { label: "Valid", note: "This gift card can be used.", ok: true },
+  used: { label: "Already used", note: "This gift card has been used and can't be used again.", ok: false },
+  expired: { label: "Expired", note: "This gift card is past its end date.", ok: false },
+  cancelled: { label: "Cancelled", note: "This gift card was cancelled.", ok: false },
+  not_issued: { label: "Not paid yet", note: "This voucher was requested but never issued.", ok: false },
+};
+
+function GiftChecker({ onChange }: { onChange: () => void }) {
+  const check = useServerFn(adminCheckGiftCode);
+  const markUsed = useServerFn(adminMarkGiftUsed);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<GiftCheck | null>(null);
+
+  const run = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (code.trim().length < 3) return;
+    setBusy(true);
+    try {
+      setRes(await check({ data: { code } }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const use = async () => {
+    if (!res?.found) return;
+    if (!confirm(`Mark ${res.code} as used? It will stop working on the website.`)) return;
+    setBusy(true);
+    try {
+      await markUsed({ data: { code: res.code } });
+      toast.success("Marked as used");
+      setRes(await check({ data: { code: res.code } }));
+      onChange();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const st = res?.found ? STATE[res.state] : null;
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-center gap-2 font-semibold">
+        <Search className="h-4 w-4" /> Check a gift card
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">Type the code a guest gives you to see if it is real and can still be used.</p>
+      <form onSubmit={run} className="mt-3 flex gap-2">
+        <input
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value.toUpperCase());
+            setRes(null);
+          }}
+          placeholder="GIFT-XXXXXXXX"
+          autoCapitalize="characters"
+          spellCheck={false}
+          className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2.5 font-mono text-sm uppercase tracking-wider outline-none focus:border-foreground"
+        />
+        <button type="submit" disabled={busy || code.trim().length < 3} className={btnDark}>
+          {busy ? "Checking…" : "Check"}
+        </button>
+      </form>
+
+      {res && !res.found && (
+        <div className="mt-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+          <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div>
+            <div className="font-semibold">Not a QUE Holland gift card</div>
+            <div className="mt-0.5">No gift card has this code. Check the spelling with the guest.</div>
+          </div>
+        </div>
+      )}
+
+      {res?.found && st && (
+        <div className={`mt-4 rounded-lg border p-4 text-sm ${st.ok ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}>
+          <div className="flex items-start gap-3">
+            {st.ok ? (
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+            ) : (
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`font-semibold ${st.ok ? "text-emerald-900" : "text-red-900"}`}>{st.label}</span>
+                <span className="font-mono text-xs">{res.code}</span>
+              </div>
+              <div className={st.ok ? "text-emerald-900" : "text-red-900"}>{st.note}</div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-foreground sm:grid-cols-3">
+                <Info k="Value" v={`€${Math.round(res.amountCents / 100)}`} />
+                <Info k="For" v={res.recipientName} />
+                <Info k="From" v={res.buyerName} />
+                <Info k="Issued" v={fmt(res.issuedAt)} />
+                <Info k="Valid until" v={fmt(res.expiresAt)} />
+                <Info k="Scratched" v={res.scratchedAt ? fmt(res.scratchedAt) : "Not yet"} />
+              </dl>
+              {res.usedOn && (
+                <div className="mt-3 rounded-md bg-white/70 p-3 text-foreground">
+                  Used on {fmt(res.usedOn.at)}
+                  {res.usedOn.guest ? ` by ${res.usedOn.guest}` : ""}
+                  {res.usedOn.tour ? ` for ${res.usedOn.tour}` : ""}
+                  {res.usedOn.date ? ` on ${fmt(res.usedOn.date)}` : ""}
+                  {res.usedOn.reference ? ` (booking ${res.usedOn.reference})` : ""}.
+                </div>
+              )}
+              {res.markedUsedByHand && <div className="mt-3 text-foreground">Marked as used by hand in the admin.</div>}
+              {res.state === "valid" && (
+                <button onClick={use} disabled={busy} className={`${btnLight} mt-3`}>
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Mark as used (paid in person)
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Info({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{k}</dt>
+      <dd className="truncate font-medium">{v}</dd>
+    </div>
   );
 }

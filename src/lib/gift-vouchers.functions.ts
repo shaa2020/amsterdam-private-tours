@@ -318,3 +318,101 @@ export const adminResetGiftLink = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { url: giftCardUrl(token) };
   });
+
+export type GiftCheck =
+  | { found: false }
+  | {
+      found: true;
+      state: "valid" | "used" | "expired" | "cancelled" | "not_issued";
+      code: string;
+      amountCents: number;
+      recipientName: string;
+      buyerName: string;
+      buyerEmail: string;
+      issuedAt: string | null;
+      expiresAt: string | null;
+      scratchedAt: string | null;
+      voucherId: string | null;
+      usedOn: { at: string; bookingId: string | null; reference: string | null; guest: string | null; tour: string | null; date: string | null } | null;
+      markedUsedByHand: boolean;
+    };
+
+/** Admin: look up a gift card by its code and say whether it can still be used. */
+export const adminCheckGiftCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ code: z.string().trim().min(3).max(40) }).parse(d))
+  .handler(async ({ data, context }): Promise<GiftCheck> => {
+    await assertPermission(context, "discounts.manage");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as never as { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    let code = data.code.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    if (!code.startsWith("GIFT-") && /^[A-Z0-9]{8}$/.test(code)) code = `GIFT-${code}`;
+
+    const { data: v } = await db.from("gift_vouchers").select("*").ilike("code", code).maybeSingle();
+    const { data: dc } = await db.from("discount_codes").select("*").ilike("code", code).maybeSingle();
+    if (!v && !dc) return { found: false };
+    if (!v && dc && !String(dc.description ?? "").startsWith("Gift voucher")) return { found: false };
+
+    const { data: red } = dc
+      ? await db.from("discount_redemptions").select("booking_id, created_at").eq("code_id", dc.id).order("created_at", { ascending: false }).limit(1)
+      : { data: [] };
+    let usedOn: Extract<GiftCheck, { found: true }>["usedOn"] = null;
+    if (red?.[0]) {
+      const { data: b } = red[0].booking_id
+        ? await db.from("bookings").select("id, booking_reference, customer_name, tour_title, travel_date").eq("id", red[0].booking_id).maybeSingle()
+        : { data: null };
+      usedOn = {
+        at: red[0].created_at,
+        bookingId: b?.id ?? null,
+        reference: b?.booking_reference ?? null,
+        guest: b?.customer_name ?? null,
+        tour: b?.tour_title ?? null,
+        date: b?.travel_date ?? null,
+      };
+    }
+    const used = !!dc && dc.max_uses != null && dc.used_count >= dc.max_uses;
+    const expiresAt = (v?.expires_at ?? dc?.expires_at ?? null) as string | null;
+    const expired = !!expiresAt && new Date(expiresAt).getTime() < Date.now();
+    const state =
+      v?.status === "cancelled" || (dc && !dc.active && !used)
+        ? "cancelled"
+        : v && v.status !== "issued"
+          ? "not_issued"
+          : used
+            ? "used"
+            : expired
+              ? "expired"
+              : "valid";
+    return {
+      found: true,
+      state,
+      code: (v?.code ?? dc?.code) as string,
+      amountCents: v?.amount_cents ?? Math.round(Number(dc?.value ?? 0) * 100),
+      recipientName: v?.recipient_name ?? "—",
+      buyerName: v?.buyer_name ?? "—",
+      buyerEmail: v?.buyer_email ?? "",
+      issuedAt: v?.issued_at ?? dc?.created_at ?? null,
+      expiresAt,
+      scratchedAt: v?.code_revealed_at ?? null,
+      voucherId: v?.id ?? null,
+      usedOn,
+      markedUsedByHand: used && !usedOn,
+    };
+  });
+
+/** Admin: the guest used the gift card in person (e.g. paid in the car). The code stops working online. */
+export const adminMarkGiftUsed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ code: z.string().trim().min(3).max(40) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertPermission(context, "discounts.manage");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as never as { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const code = data.code.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    const { data: dc } = await db.from("discount_codes").select("id, max_uses, used_count").ilike("code", code).maybeSingle();
+    if (!dc) throw new Error("Code not found.");
+    const max = dc.max_uses ?? 1;
+    const { error } = await db.from("discount_codes").update({ max_uses: max, used_count: Math.max(max, dc.used_count ?? 0) }).eq("id", dc.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

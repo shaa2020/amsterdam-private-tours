@@ -32,7 +32,6 @@ const shortDate = (iso: string | null) =>
 const CSS = `
 @keyframes giftIn{from{opacity:0;transform:translateY(24px) rotateX(14deg) scale(.96)}to{opacity:1;transform:none}}
 @keyframes giftSheen{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
-@keyframes holo{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
 @keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes codeIn{from{opacity:0;letter-spacing:.5em;filter:blur(6px)}to{opacity:1;filter:none}}
 .gc-emboss{text-shadow:0 1px 0 rgba(255,255,255,.18),0 -1px 0 rgba(0,0,0,.6)}
@@ -60,9 +59,6 @@ function GiftCardPage() {
   const [code, setCode] = useState<string | null>(null);
   const [justRevealed, setJustRevealed] = useState(false);
 
-  useEffect(() => {
-    if (data?.found && data.code) setCode(data.code);
-  }, [data]);
 
   if (valid && isLoading) {
     return (
@@ -91,7 +87,8 @@ function GiftCardPage() {
 
   const amount = `€${Math.round(data.amountCents / 100)}`;
   const inactive = data.state !== "valid";
-  const revealed = !!code;
+  const shownCode = code ?? data.code ?? null;
+  const revealed = !!shownCode;
   const stateText = {
     valid: null,
     used: "This gift card has been used. We hope you enjoyed your day out!",
@@ -100,13 +97,13 @@ function GiftCardPage() {
   }[data.state];
 
   const copyCode = async () => {
-    if (!code) return;
+    if (!shownCode) return;
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(shownCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Your code:", code);
+      window.prompt("Your code:", shownCode);
     }
   };
 
@@ -136,8 +133,9 @@ function GiftCardPage() {
               <div className="flex items-center gap-2">
                 <span className="text-[clamp(8px,1.9vw,10px)] font-semibold uppercase tracking-[0.3em] text-white/70">Gift card</span>
                 {/* Hologram seal */}
-                <span className="gc-holo relative grid h-[clamp(30px,8vw,44px)] w-[clamp(30px,8vw,44px)] place-items-center overflow-hidden rounded-full bg-[conic-gradient(from_0deg,#f5f5f5,#c9c9c9,#ffd7d8,#e8e8e8,#bdbdbd,#ffe9e9,#f5f5f5)] shadow-[inset_0_0_0_1px_rgba(255,255,255,.6)] animate-[holo_8s_linear_infinite]">
-                  <QMark className="h-[62%] w-[62%] text-ink/80" />
+                <span className="relative grid h-[clamp(30px,8vw,44px)] w-[clamp(30px,8vw,44px)] place-items-center overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.6),0_2px_8px_rgba(0,0,0,.5)]">
+                  <span className="gc-holo absolute inset-[-20%] bg-[conic-gradient(from_0deg,#f4f4f4,#bdbdbd,#ffd9da,#ececec,#a9a9a9,#fff1f1,#f4f4f4)] animate-[spin_7s_linear_infinite]" />
+                  <QMark className="relative h-[62%] w-[62%] text-ink/85" />
                 </span>
               </div>
             </div>
@@ -155,7 +153,7 @@ function GiftCardPage() {
                   ) : (
                     <ScratchStrip
                       token={token}
-                      code={code}
+                      code={shownCode}
                       onCode={(c) => setCode(c)}
                       onDone={() => setJustRevealed(true)}
                     />
