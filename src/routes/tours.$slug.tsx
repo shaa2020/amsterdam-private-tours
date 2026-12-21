@@ -69,28 +69,11 @@ function tourSchema(tour: NonNullable<ReturnType<typeof mapTour>>, url: string) 
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Product",
-        "@id": `${url}#product`,
-        name: tour.title,
-        description: tour.description,
-        image: tour.image,
-        category: "Private tour",
-        brand: { "@type": "Brand", name: `${BRAND_NAME}` },
-        offers: {
-          "@type": "AggregateOffer",
-          lowPrice: Math.min(...prices),
-          highPrice: Math.max(...prices),
-          offerCount: offers.length,
-          priceCurrency: "EUR",
-          offers,
-        },
-      },
-      {
         "@type": "TouristTrip",
         "@id": `${url}#trip`,
         name: tour.title,
         description: tour.description,
-        image: tour.image,
+        image: tour.image && !tour.image.startsWith("http") ? `${SITE_URL}${tour.image}` : tour.image,
         url,
         touristType: ["Couples", "Families", "Small groups", "Cruise passengers"],
         inLanguage: "en",
@@ -108,7 +91,7 @@ function tourSchema(tour: NonNullable<ReturnType<typeof mapTour>>, url: string) 
               },
             }
           : {}),
-        offers: offers[0],
+        offers: offers.length > 1 ? offers : offers[0],
       },
     ],
   };

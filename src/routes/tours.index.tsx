@@ -139,35 +139,28 @@ function ToursPage() {
       name: `Private tours by ${BRAND_NAME} in Amsterdam`,
       itemListElement: tours.map((t, i) => {
         const p = tourPricing(t);
-        const s = statsBySlug[t.slug];
         return {
           "@type": "ListItem",
           position: i + 1,
           item: {
-            "@type": "Product",
+            "@type": "TouristTrip",
             name: t.title,
             url: `${SITE_URL}/tours/${t.slug}`,
             description: t.description,
+            ...(t.image ? { image: t.image.startsWith("http") ? t.image : `${SITE_URL}${t.image}` } : {}),
+            provider: { "@id": `${SITE_URL}/#org` },
             offers: {
               "@type": "Offer",
               price: p.current,
               priceCurrency: "EUR",
               availability: "https://schema.org/InStock",
+              url: `${SITE_URL}/tours/${t.slug}`,
             },
-            ...(s && s.count > 0
-              ? {
-                  aggregateRating: {
-                    "@type": "AggregateRating",
-                    ratingValue: Number(s.average.toFixed(1)),
-                    reviewCount: s.count,
-                  },
-                }
-              : {}),
           },
         };
       }),
     }),
-    [tours, statsBySlug],
+    [tours],
   );
 
   return (
