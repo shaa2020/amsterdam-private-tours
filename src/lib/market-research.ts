@@ -281,7 +281,7 @@ export const ACTIONS: Action[] = [
     impact: "High",
   },
   {
-    title: "Fix four prices",
+    title: "Fix five prices",
     why: "Two tours are above the market and three leave money on the table.",
     how: "Giethoorn €649 → €569 · Airport transfer €95 → €69 (car) · Volendam & Marken €449 → €489 · Layover €349 → €429 · Cologne €799 → €899.",
     impact: "High",
