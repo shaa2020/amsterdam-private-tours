@@ -307,6 +307,9 @@ function AdminSettings() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
+            ref={(el) => {
+              if (el && tab === t.id) el.scrollIntoView({ block: "nearest", inline: "center" });
+            }}
             className={`shrink-0 rounded-md px-3.5 py-2 text-sm font-medium transition ${
               tab === t.id
                 ? "bg-primary text-primary-foreground"

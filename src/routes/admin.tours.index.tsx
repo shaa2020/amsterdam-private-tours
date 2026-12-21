@@ -145,11 +145,11 @@ function AdminToursPage() {
                     type="button"
                     onClick={() => togglePublish(t.id, !t.published)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                      t.published ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"
+                      t.published ? "bg-ink text-white" : "border border-dashed border-black/25 text-muted-foreground"
                     }`}
                     title={t.published ? "Tap to hide from the website" : "Tap to show on the website"}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${t.published ? "bg-emerald-500" : "bg-black/30"}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${t.published ? "bg-primary" : "bg-black/30"}`} />
                     {t.published ? "Live" : "Hidden"}
                   </button>
                   <span className="flex-1" />
